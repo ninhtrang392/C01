@@ -86,16 +86,22 @@
                 <i data-ic="filter"></i>
                 <span class="card__ttl">Thông tin tra cứu</span>
                 <span class="card__tools">
+                  <button class="btn btn--tiny" type="button" id="btnMoHet">Mở tất cả</button>
+                  <button class="btn btn--tiny" type="button" id="btnThuHet">Thu gọn</button>
                   <button class="btn btn--tiny" type="button" data-collapse title="Thu gọn"><i data-ic="chev-up" data-cls="ic--14"></i></button>
                 </span>
               </div>
               <div class="card__b">
-                <div class="khu-bar" id="khuBar"></div>
-                <div class="loc-nhom" id="locNhanh"></div>
-                <div class="actions-end">
-                  <button class="btn" type="button" id="btnXoaLoc">Xóa tra cứu</button>
-                  <button class="btn btn--pri" type="button" id="btnTraCuu">Tra cứu</button>
+                <div class="loc-dinhdanh" id="locDinhDanh"></div>
+                <div class="khu-row">
+                  <div class="khu-bar" id="khuBar"></div>
+                  <div class="khu-acts">
+                    <button class="btn" type="button" id="btnXoaLoc">Xóa tra cứu</button>
+                    <button class="btn btn--pri" type="button" id="btnTraCuu">Tra cứu</button>
+                  </div>
                 </div>
+                <div class="loc-nhom" id="locNhanh"></div>
+                <div class="dang-loc" id="boxDangLoc" hidden></div>
               </div>
             </section>
 
