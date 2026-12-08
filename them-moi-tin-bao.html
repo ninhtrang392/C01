@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thêm mới tin báo – Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .tm-nav[hidden] { display: none !important; }   /* bỏ thanh tab mục ở đầu form */
+  /* Mục 4: giờ, ngày và 4 checkbox chung 1 hàng */
+  #secDD .tm-row .w-time { flex: 0 1 112px; }
+  #secDD .tm-row .w-date { flex: 0 1 150px; }
+  #secDD .tm-row { column-gap: 12px; }
+  #secDD .tm-row > .ck { gap: 8px; }
+  #secDD .tm-row > .ck + .ck { margin-left: 4px; }
+  /* Mục 4: vùng nhập luôn hiển thị phía trên bảng → bấm Thêm → thêm dòng vào danh sách bên dưới */
+  #secDD .tm-row { margin: 0; }
+  #secDD .dd-cks { gap: 8px 28px; }
+  #secDD .dd-cks > .ck { height: 24px; }
+  /* Nút Thêm nằm cùng hàng, ngay sau ô Mã định danh địa chỉ */
+  .dd-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; align-items: end; gap: 14px 12px; }
+  .dd-btns { display: flex; gap: 8px; }
+  .dd-btns .btn { min-width: 72px; justify-content: center; }
+  @media (max-width: 1180px) { .dd-grid { grid-template-columns: 1fr 1fr; } .dd-grid > .s2 { grid-column: span 2; } .dd-btns { grid-column: span 2; justify-content: flex-end; } }
+  #ddInput .dd-err { margin: 0; }
+  #tbl-dd tr.sel td { background: #F5F9F8; }
+  .dd-err:not([hidden]) { display: flex; align-items: center; gap: 6px; margin-top: -6px; font-size: 12.5px; line-height: 18px; color: var(--k-danger-ink); }
+  .dd-err .ic { flex: none; }
+  #tbl-dd .c-act { width: 100px; padding: 0 8px; text-align: center; }
+  #tbl-dd td { height: 44px; }
+  /* Mục 2 chưa có dòng nào: ẩn bảng trống, thanh tiêu đề thành khung gọn */
+  #secPpl.tm-noppl > .tm-sec-head { border-radius: 11px; }
+  /* Mục 2: danh sách theo từng loại (Đối tượng/ Người liên quan · Cơ quan, tổ chức · Từ chối cung cấp) */
+  /* giữ style bảng chung của web (.tm-itable); mỗi loại là 1 bảng riêng có khung + tiêu đề nhỏ, cách nhau 16px */
+  #tbl-ppl { overflow: visible; }
+  .pl-list { display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 20px; }
+  .pl-grp-t { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600; line-height: 20px; color: var(--k-n800); }
+  .pl-cnt { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--k-n100); font-size: 11.5px; font-weight: 600; color: var(--k-n700); }
+  .pl-blk { border: 1px solid var(--k-n200); border-radius: 8px; }
+  .pl-scroll { overflow-x: auto; scrollbar-width: thin; }
+  .pl-rf { display: flex; align-items: center; gap: 12px; padding: 8px 0 8px 12px; min-height: 46px; border: 1px solid var(--k-n200); border-radius: 8px; }
+  .pl-rf .tm-badge { flex: none; }
+  .pl-rf-t { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 20px; color: var(--k-n800); }
+  .pl-rf-t b { font-weight: 500; }
+  .pl-rf .pl-acts { flex: none; box-sizing: border-box; width: 100px; padding-right: 18px; justify-content: flex-end; }   /* nút Xóa thẳng cột Thao tác của bảng phía trên */
+  #tbl-ppl th.c-act, #tbl-ppl td.c-act { width: 100px; padding: 0 8px; text-align: center; }
+  #tbl-ppl td { height: 44px; }
+  .pl-acts { display: inline-flex; align-items: center; gap: 4px; }
+  .tm-itable .pl-del { color: var(--k-danger-ink); }
+  .tm-itable .pl-del:hover { background: var(--danger-soft); color: var(--danger); }
+  .pl-name { font-weight: 500; }
+  .pl-na { color: var(--k-n400); }
+  #secPpl.tm-noppl:has(#tbl-ppl[hidden]) > .tm-sec-head { border-bottom: 0; }
+  .tm-ppl-err { display: flex; align-items: center; gap: 6px; padding: 12px 20px; font-size: 12.5px; line-height: 18px; color: var(--k-danger-ink); }
+  /* Popup người liên quan: ghi chú hướng dẫn ở đầu nhóm 1 */
+  .pm-grp-note { margin: 0 0 -4px; color: var(--k-n500); font-size: 13px; line-height: 18px; }
+  #pmPane0 .pm-photo { margin-top: 0; } /* ảnh 3×4 sát đầu tab, ngang dòng hướng dẫn */
+  /* Popup người liên quan: 4 nhóm dạng tab (dùng lại kiểu tab của form chính) */
+  .pm-tabbar { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 0 16px 0 6px; background: #fff; border-bottom: 1px solid var(--k-n200); }
+  .pm-tabbar .tm-nav-list { flex: none; }
+  .pm-tabx { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-end; }
+  .pm-tabx[hidden], .pm-tabbed > [role="tabpanel"][hidden] { display: none; }
+  .pm-tabbed > .pm-pane-tbl { padding: 0; }
+  /* Tab 2: khung "Thông tin khác" tách riêng dưới khung tab */
+  .pm-gt { margin: 0; padding: 0 6px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--k-n800); }
+  .pm-grp-other > .pm-grp-h, .om-grp > .pm-grp-h { min-height: 40px; }
+  .pm-grp-other > .pm-grp-b { padding: 12px 20px; }
+  .om-grp > .pm-grp-b { padding: 14px 20px 16px; }
+  #pmPane1 { padding: 14px 20px 12px; }   /* gọn lại để tab 2 không phải cuộn */
+  /* Popup cơ quan, tổ chức: nhóm "Tư cách" (checkbox) và "Phân loại" (radio) */
+  .pm-grid6 > .s4 { grid-column: span 4; }
+  /* Hộp thoại "từ chối cung cấp thông tin": nhỏ, ở giữa màn hình */
+  .rf-overlay { align-items: center; justify-content: center; padding: 24px; }
+  .rf { width: min(560px, 100%); display: flex; flex-direction: column; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.18); overflow: hidden; animation: pmFade .2s ease; }
+  .rf-body { display: flex; flex-direction: column; gap: 14px; padding: 16px 24px 20px; }
+  .rf-desc { margin: 0; font-size: 13px; line-height: 19px; color: var(--k-n600); }
+  #rfLyDo { height: 96px; }
+  .rf-err { font-size: 12.5px; line-height: 18px; color: var(--k-danger-ink); }
+  .om-roles { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .om-lbl { font-size: 13px; font-weight: 500; line-height: 18px; color: var(--k-n800); }
+  .om-lbl .req { color: var(--k-danger-ink); margin-left: 4px; }
+  .om-roles.invalid .om-lbl { color: var(--k-danger-ink); }
+  .om-cks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; min-height: 36px; }
+  .om-radios { display: flex; flex-wrap: wrap; gap: 10px 32px; }
+  .om-rd { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 22px; color: var(--k-n700); cursor: pointer; }
+  #om textarea.control { height: 64px; }
+  #pmAddr { gap: 8px; }
+</style>
+</head>
+<body data-page="tinbao" data-bg="white">
+<div class="app">
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+    <div class="sb-brand">
+      <img class="ws-logo" src="Emages/Logo.png" alt="Logo Bộ Công an" />
+      <span class="sb-title">BỘ CÔNG AN</span>
+    </div>
+    <button class="sb-toggle" id="sbToggle" aria-label="Thu gọn menu" aria-expanded="true"></button>
+    <div class="sb-search">
+      <label class="sr" for="menuSearch">Tìm chức năng</label>
+      <span data-icon="search" data-size="16"></span>
+      <input id="menuSearch" type="search" placeholder="Tìm chức năng" autocomplete="off" />
+      <button class="sb-search-btn" id="sbSearchBtn" aria-label="Tìm chức năng" data-label="Tìm chức năng"></button>
+    </div>
+    <nav class="sb-nav" id="sbNav"></nav>
+  </aside>
+
+  <!-- ================= Main ================= -->
+  <div class="main">
+    <header class="topbar">
+      <button class="burger" id="burger" aria-label="Mở menu"></button>
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="#" id="crumbParent">Quản lý vụ việc của CAX</a><span class="sep">/</span><a href="tin-bao-gop.html" id="crumbList">Quản lý tin báo</a><span class="sep">/</span><b>Thêm mới</b>
+      </nav>
+      <div class="top-search">
+        <label class="sr" for="globalSearch">Tìm kiếm thông tin</label>
+        <span data-icon="search"></span>
+        <input id="globalSearch" type="search" placeholder="Tìm kiếm thông tin" />
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" data-toast="Trung tâm trợ giúp đang được xây dựng." aria-label="Trợ giúp"><span data-icon="help" data-size="20"></span></button>
+        <button class="icon-btn" data-toast="Bạn có 3 thông báo mới." aria-label="Thông báo"><span data-icon="bell" data-size="20"></span><span class="unread"></span></button>
+        <button class="icon-btn" data-toast="Hộp thư không có tin nhắn mới." aria-label="Tin nhắn"><span data-icon="mail" data-size="20"></span></button>
+      </div>
+      <div class="user">
+        <div class="avatar">T</div>
+        <div class="user-info"><div class="user-name">Trung tá Trần Thanh Tâm</div></div>
+      </div>
+    </header>
+  <main class="content tm-content" id="main">
+    <form class="tm-form tm-cards" id="tmForm" novalidate autocomplete="off">
+      <header class="tm-head">
+        <h1>Thêm mới tin báo</h1>
+      </header>
+
+      <div class="tm-layout">
+      <!-- Thanh tab mục: đã ẩn theo yêu cầu (giữ phần tử để JS đánh dấu lỗi/cuộn tới mục vẫn chạy) -->
+      <nav class="tm-nav tm-tabs" aria-label="Các mục thông tin tin báo" hidden>
+        <ol class="tm-nav-list" id="tmNav"></ol>
+      </nav>
+      <div class="tm-panes">
+      <!-- ===== 1. Thông tin tiếp nhận ===== -->
+      <section class="tm-sec" aria-labelledby="s1" data-tab="Tiếp nhận">
+        <div class="tm-sec-head"><h2 class="tm-sec-title" id="s1">1. Thông tin tiếp nhận</h2></div>
+        <div class="tm-sec-body">
+        <div class="tm-grid g6">
+          <div class="ff span2"><select class="control" id="f_nguon" data-ph="Chọn nguồn tin" name="nguon" data-options="nguon"></select><label for="f_nguon">Nguồn tin</label></div>
+          <div class="ff span2"><select class="control" id="f_htxl" data-ph="Chọn hình thức xử lý" name="hinhThucXuLy" data-options="hinhThucXuLy"></select><label for="f_htxl">Hình thức xử lý</label></div>
+          <div class="ff span2"><select class="control" id="f_httn" data-ph="Chọn hình thức tiếp nhận" name="hinhThuc" data-options="hinhThuc"></select><label for="f_httn">Hình thức tiếp nhận</label></div>
+
+          <div class="ff span2"><select class="control" id="f_canBo" data-ph="Chọn người tiếp nhận" name="canBo" data-options="canBo" data-required></select><label for="f_canBo">Người tiếp nhận<span class="req">*</span></label><div class="field-error">Vui lòng chọn người tiếp nhận</div></div>
+          <div class="ff ff-ic"><input class="control" id="f_gioTN" name="gioTN" data-type="time" placeholder="--:--" data-required /><label for="f_gioTN">Giờ tiếp nhận<span class="req">*</span></label><span data-icon="clock" data-size="16"></span><div class="field-error">Nhập giờ tiếp nhận</div></div>
+          <div class="ff ff-ic"><input class="control" id="f_ngayTN" name="ngayTN" data-type="date" placeholder="dd/mm/yyyy" data-required /><label for="f_ngayTN">Ngày tiếp nhận<span class="req">*</span></label><span data-icon="calendar" data-size="16"></span><div class="field-error">Chọn ngày tiếp nhận</div></div>
+          <div class="ff span2"><input class="control" id="f_soCV" name="soCV" placeholder="Nhập số công văn" disabled /><label for="f_soCV">Số CV đến (nếu có)</label></div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ===== 2. Cá nhân / Tổ chức báo tin (bảng nhập trực tiếp) ===== -->
+      <section class="tm-sec tm-sec-grid" aria-labelledby="s2" data-tab="Người báo tin" id="secPpl">
+        <div class="tm-sec-head">
+          <h2 class="tm-sec-title" id="s2">2. Cá nhân/ Tổ chức báo tin<span class="req">*</span></h2>
+          <div class="tm-actions">
+            <button type="button" class="btn btn-k-outline" data-party="person"><span data-icon="plus" data-size="16"></span>Đối tượng/Người liên quan</button>
+            <button type="button" class="btn btn-k-outline" data-party="org"><span data-icon="plus" data-size="16"></span>Cơ quan tổ chức</button>
+            <button type="button" class="btn btn-k-outline" data-party="refuse"><span data-icon="plus" data-size="16"></span>Người/ cơ quan tổ chức từ chối cung cấp thông tin</button>
+          </div>
+        </div>
+        <div class="tm-itable" id="tbl-ppl"></div>
+      </section>
+
+      <!-- ===== 3. Căn cứ hành vi có dấu hiệu của tội (bảng nhập trực tiếp) ===== -->
+      <section class="tm-sec tm-sec-grid" aria-labelledby="s3" data-tab="Hành vi, tội danh" id="secToi">
+        <div class="tm-sec-head">
+          <h2 class="tm-sec-title" id="s3">3. Căn cứ hành vi có dấu hiệu của tội</h2>
+          <div class="tm-actions">
+            <label class="ck"><input type="checkbox" id="ckChuaRo" />Chưa rõ hành vi</label>
+            <button type="button" class="btn btn-k-add" data-add="toi"><span data-icon="plus" data-size="16"></span>Thêm</button>
+          </div>
+        </div>
+        <div class="tm-itable" id="tbl-toi"></div>
+      </section>
+
+      <!-- ===== 4. Thời gian, địa điểm xảy ra vụ việc ===== -->
+      <section class="tm-sec tm-sec-grid" aria-labelledby="s4" data-tab="Thời gian, địa điểm" id="secDD">
+        <div class="tm-sec-head">
+          <h2 class="tm-sec-title" id="s4">4. Thời gian, địa điểm xảy ra vụ việc</h2>
+        </div>
+        <!-- Vùng nhập luôn hiển thị phía trên bảng; bấm "Lưu" → thêm 1 dòng xuống danh sách bên dưới -->
+        <div class="tm-sec-body dd-in" id="ddInput">
+          <div class="tm-row">
+            <div class="ff ff-ic w-time"><input class="control" id="f_gioXR" data-type="time" placeholder="--:--" /><label for="f_gioXR">Giờ</label><span data-icon="clock" data-size="16"></span></div>
+            <div class="ff ff-ic w-date"><input class="control" id="f_ngayXR" data-type="date" placeholder="dd/mm/yyyy" /><label for="f_ngayXR">Ngày xảy ra vụ việc</label><span data-icon="calendar" data-size="16"></span></div>
+            <span class="tm-to" id="toSep" hidden>đến</span>
+            <div class="ff ff-ic w-time" id="wGioDen" hidden><input class="control" id="f_gioDen" data-type="time" placeholder="--:--" /><label for="f_gioDen">Đến giờ</label><span data-icon="clock" data-size="16"></span></div>
+            <div class="ff ff-ic w-date" id="wNgayDen" hidden><input class="control" id="f_ngayDen" data-type="date" placeholder="dd/mm/yyyy" /><label for="f_ngayDen">Đến ngày</label><span data-icon="calendar" data-size="16"></span></div>
+            <label class="ck"><input type="checkbox" id="ckKhoang" />Hoặc khoảng</label>
+            <label class="ck"><input type="checkbox" id="ckChuaXdTG" />Chưa xác định thời gian</label>
+            <label class="ck"><input type="checkbox" id="ckKhongDC" />Không xác định địa chỉ cụ thể</label>
+            <label class="ck"><input type="checkbox" id="ckDCCu" />Địa chỉ trước khi sáp nhập địa giới hành chính</label>
+          </div>
+          <div class="dd-grid">
+            <div class="ff dd-ct s2"><input class="control" id="d_chiTiet" placeholder="Số nhà, tên đường…" maxlength="500" /><label for="d_chiTiet">Địa chỉ chi tiết</label></div>
+            <div class="ff dd-xa"><select class="control" id="d_xa" data-ph="Chọn phường/xã"></select><label for="d_xa" id="d_xaL">Phường/Xã</label></div>
+            <div class="ff dd-tinh"><select class="control" id="d_tinh" data-ph="Chọn tỉnh/TP" data-options="tinh"></select><label for="d_tinh">Tỉnh/TP<span class="req" id="d_tinhReq">*</span></label></div>
+            <div class="ff dd-qg"><select class="control" id="d_qg" data-ph="Chọn quốc gia" data-options="quocGia"></select><label for="d_qg">Quốc gia</label></div>
+            <div class="ff dd-ma"><input class="control" id="d_ma" placeholder="Nhập mã định danh" maxlength="50" /><label for="d_ma">Mã định danh địa chỉ</label></div>
+            <div class="dd-btns">
+              <button type="button" class="btn btn-k-neutral" id="ddCancel" hidden>Hủy sửa</button>
+              <button type="button" class="btn btn-k-primary" id="ddAdd">Thêm</button>
+            </div>
+          </div>
+          <div class="dd-err" id="ddErr" role="alert" hidden></div>
+        </div>
+        <div class="tm-itable" id="tbl-dd"></div>
+      </section>
+
+      <!-- ===== 5. Nội dung tin báo ===== -->
+      <section class="tm-sec" aria-labelledby="s5" data-tab="Nội dung">
+        <div class="tm-sec-head"><h2 class="tm-sec-title" id="s5">5. Nội dung tin báo</h2></div>
+        <div class="tm-sec-body">
+        <div class="tm-stack">
+          <div class="ff"><input class="control" id="f_ten" name="ten" placeholder="Nhập tên tin báo" maxlength="500" data-required /><label for="f_ten">Tên tin báo<span class="req">*</span></label><div class="field-error">Vui lòng nhập tên tin báo</div></div>
+          <div class="ff ff-area"><textarea class="control" id="f_noiDung" name="noiDung" maxlength="300000" placeholder="Mô tả nội dung tin báo" data-required></textarea><label for="f_noiDung">Nội dung tin báo<span class="req">*</span></label><div class="field-error">Vui lòng nhập nội dung tin báo</div></div>
+          <div class="tm-count" id="ndCount" aria-live="polite">0 / 300.000 ký tự</div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ===== 6. Tài liệu (bảng nhập trực tiếp) ===== -->
+      <section class="tm-sec tm-sec-grid" aria-labelledby="s6" data-tab="Tài liệu" id="secTL">
+        <div class="tm-sec-head">
+          <h2 class="tm-sec-title" id="s6">6. Tài liệu</h2>
+          <div class="tm-actions">
+            <button type="button" class="btn btn-k-add" data-add="tl"><span data-icon="plus" data-size="16"></span>Thêm</button>
+          </div>
+        </div>
+        <div class="tm-itable" id="tbl-tl"></div>
+        <input type="file" id="f_file" hidden />
+      </section>
+
+      <!-- ===== 7. Không gian mạng / Dư luận ===== -->
+      <section class="tm-sec" aria-labelledby="s7" data-tab="Không gian mạng">
+        <div class="tm-sec-head"><h2 class="tm-sec-title" id="s7">7. Không gian mạng/Dư luận xã hội quan tâm</h2></div>
+        <div class="tm-sec-body">
+        <div class="tm-grid g2">
+          <div class="ff"><select class="control" id="f_kgm" data-ph="Chọn" name="kgm" data-options="coKhong" data-required></select><label for="f_kgm">Không gian mạng<span class="req">*</span></label><div class="field-error">Vui lòng chọn</div></div>
+          <div class="ff"><select class="control" id="f_dlxh" data-ph="Chọn" name="dlxh" data-options="coKhong" data-required></select><label for="f_dlxh">Dư luận xã hội quan tâm<span class="req">*</span></label><div class="field-error">Vui lòng chọn</div></div>
+        </div>
+        </div>
+      </section>
+
+      </div>
+      </div>
+
+      <footer class="tm-foot">
+        <span class="tm-note">Các trường có dấu <span class="req">*</span> là bắt buộc</span>
+        <div class="tm-foot-btns">
+          <button type="button" class="btn btn-k-neutral" id="btnClose">Đóng</button>
+          <button type="submit" class="btn btn-k-primary" id="btnSave">Lưu</button>
+        </div>
+      </footer>
+    </form>
+  </main>
+  </div>
+</div>
+
+<!-- ===== Popup: Thêm mới thông tin con người liên quan (mở từ nút "Đối tượng/Người liên quan" ở mục 2) — theo UI KIT ===== -->
+<div class="pm-overlay" id="pmOverlay" hidden>
+  <div class="pm tm-form" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="pm-head">
+      <h2 id="pmTitle">Thêm mới thông tin con người liên quan</h2>
+      <button type="button" class="pm-x" data-pm-close aria-label="Đóng"><span data-icon="close" data-size="20"></span></button>
+    </div>
+
+    <div class="pm-body">
+      <div class="pm-grid6">
+        <div class="pf s6"><select class="control" id="p_vaiTro" data-req></select><label for="p_vaiTro" class="sr">Vai trò người tham gia tố tụng (bắt buộc)</label></div>
+      </div>
+
+      <!-- 4 nhóm thông tin dạng tab: mỗi lần hiện 1 nhóm để không phải cuộn -->
+      <section class="pm-grp pm-tabbed">
+        <div class="pm-tabbar">
+          <div class="tm-nav-list" role="tablist" aria-label="Nhóm thông tin người liên quan">
+            <button type="button" class="tm-nav-item on" role="tab" id="pmTab0" aria-controls="pmPane0" aria-selected="true"><span class="tm-nav-no">1</span><span class="tm-nav-lbl">Thông tin cá nhân<span class="req">*</span></span></button>
+            <button type="button" class="tm-nav-item" role="tab" id="pmTab1" aria-controls="pmPane1" aria-selected="false" tabindex="-1"><span class="tm-nav-no">2</span><span class="tm-nav-lbl">Địa chỉ, thông tin khác<span class="req">*</span></span></button>
+            <button type="button" class="tm-nav-item" role="tab" id="pmTab2" aria-controls="pmPane2" aria-selected="false" tabindex="-1"><span class="tm-nav-no">3</span><span class="tm-nav-lbl">Mối quan hệ</span><span class="tm-nav-cnt" id="pmRelCnt"></span></button>
+          </div>
+          <div class="pm-tabx" data-for="1" hidden><label class="ck pm-old"><input type="checkbox" id="pmDCCu" />Địa chỉ trước khi sáp nhập địa giới hành chính</label></div>
+          <div class="pm-tabx" data-for="2" hidden><button type="button" class="btn btn-k-add" id="pmRelAdd"><span data-icon="plus" data-size="16"></span>Thêm</button></div>
+        </div>
+        <!-- 1. Thông tin cá nhân -->
+        <div class="pm-grp-b" role="tabpanel" id="pmPane0" aria-labelledby="pmTab0">
+          <div class="pm-person">
+            <div class="pm-photo" id="pmPhoto">
+              <img id="pmPhotoImg" alt="Ảnh 3×4" hidden />
+              <span class="pm-photo-ph"><span data-icon="person" data-size="28"></span>Ảnh 3×4</span>
+              <button type="button" class="btn btn-k-neutral btn-xs" id="pmPhotoBtn"><span data-icon="upload" data-size="16"></span><span>Tải ảnh</span></button>
+              <input type="file" id="pmPhotoIn" accept="image/*" hidden />
+            </div>
+            <div class="pm-grid6">
+              <p class="pm-grp-note s6">Nhập 4 thông tin Họ tên, Giới tính, Ngày sinh, CCCD rồi bấm “Tra cứu” để lấy thông tin từ CSDL dân cư.</p>
+              <div class="pf"><input class="control" id="p_hoTen" data-req /><label for="p_hoTen">Họ và tên<span class="req">*</span></label></div>
+              <div class="pf"><select class="control" id="p_gioiTinh" data-req data-opts="gioiTinh"></select><label for="p_gioiTinh">Giới tính<span class="req">*</span></label></div>
+              <div class="pf pf-ic"><input class="control" id="p_ngaySinh" data-type="date" max="2026-11-17" data-req /><label for="p_ngaySinh">Ngày sinh<span class="req">*</span></label><span data-icon="calendar" data-size="16"></span></div>
+              <div class="pf"><input class="control" id="p_cccd" inputmode="numeric" maxlength="12" /><label for="p_cccd">CCCD/CMT</label></div>
+              <div class="pf"><input class="control" id="p_lyDo" data-req /><label for="p_lyDo" title="Lý do không có CCCD/CMND">Lý do không có CCCD<span class="req">*</span></label></div>
+              <div class="pm-act"><button type="button" class="btn btn-k-primary" id="pmLookup"><span data-icon="search" data-size="16"></span>Tra cứu</button></div>
+
+              <div class="pf"><input class="control" id="p_tenKhac" /><label for="p_tenKhac">Tên gọi khác</label></div>
+              <div class="pf pf-ic"><input class="control" id="p_ngayCapCCCD" data-type="date" max="2026-11-17" /><label for="p_ngayCapCCCD">Ngày cấp CCCD</label><span data-icon="calendar" data-size="16"></span></div>
+              <div class="pf"><select class="control" id="p_noiCapCCCD" data-opts="noiCapCCCD"></select><label for="p_noiCapCCCD">Nơi cấp CCCD</label></div>
+              <div class="pf"><input class="control" id="p_hoChieu" /><label for="p_hoChieu">Hộ chiếu</label></div>
+              <div class="pf pf-ic"><input class="control" id="p_ngayCapHC" data-type="date" max="2026-11-17" /><label for="p_ngayCapHC">Ngày cấp hộ chiếu</label><span data-icon="calendar" data-size="16"></span></div>
+              <div class="pf"><select class="control" id="p_noiCapHC" data-opts="noiCapHC"></select><label for="p_noiCapHC">Nơi cấp hộ chiếu</label></div>
+
+              <div class="pf"><select class="control" id="p_danToc" data-opts="danToc"></select><label for="p_danToc">Dân tộc</label></div>
+              <div class="pf"><select class="control" id="p_quocTich" data-opts="quocGia"></select><label for="p_quocTich">Quốc tịch</label></div>
+              <div class="pf"><select class="control" id="p_ngheNghiep" data-req data-opts="ngheNghiep"></select><label for="p_ngheNghiep">Nghề nghiệp<span class="req">*</span></label></div>
+              <div class="pf"><input class="control" id="p_chucVu" /><label for="p_chucVu">Chức vụ, quyền hạn</label></div>
+              <div class="pf s2"><input class="control" id="p_noiLamViec" /><label for="p_noiLamViec">Nơi làm việc</label></div>
+
+              <div class="pf"><select class="control" id="p_trinhDo" data-opts="trinhDo"></select><label for="p_trinhDo">Trình độ văn hóa</label></div>
+              <div class="pf"><select class="control" id="p_thanhPhan" data-opts="thanhPhan"></select><label for="p_thanhPhan">Thành phần gia đình</label></div>
+              <div class="pf"><select class="control" id="p_tonGiao" data-opts="tonGiao"></select><label for="p_tonGiao">Tôn giáo</label></div>
+              <div class="pf"><select class="control" id="p_dangVien" data-req data-opts="coKhong"></select><label for="p_dangVien">Là Đảng viên<span class="req">*</span></label></div>
+              <div class="pf"><input class="control" id="p_sdt" inputmode="tel" /><label for="p_sdt">Số điện thoại</label></div>
+              <div class="pf"><select class="control" id="p_tienAn" data-req data-opts="coKhong"></select><label for="p_tienAn">Tiền án/ Tiền sự<span class="req">*</span></label></div>
+
+              <div class="pf s6"><input class="control" id="p_ttTienAn" disabled /><label for="p_ttTienAn">Thông tin tiền án, tiền sự</label></div>
+            </div>
+          </div>
+        </div>
+        <!-- 2. Địa chỉ + Thông tin khác (chung 1 tab) -->
+        <div class="pm-grp-b" role="tabpanel" id="pmPane1" aria-labelledby="pmTab1" hidden>
+          <div class="pm-addr" id="pmAddr"></div>
+        </div>
+        <!-- 3. Mối quan hệ -->
+        <div class="pm-grp-b pm-pane-tbl" role="tabpanel" id="pmPane2" aria-labelledby="pmTab2" hidden><div class="tm-itable" id="pmRel"></div></div>
+      </section>
+
+      <!-- Thông tin khác: khung riêng, hiện cùng tab 2 -->
+      <section class="pm-grp pm-grp-other" id="pmOther" aria-labelledby="pmOtherT" hidden>
+        <div class="pm-grp-h"><h3 class="pm-gt" id="pmOtherT">Thông tin khác</h3></div>
+        <div class="pm-grp-b pm-stack">
+          <div class="pf"><select class="control" id="p_maTuy" data-req data-opts="maTuy"></select><label for="p_maTuy">Tệ nạn ma túy<span class="req">*</span></label></div>
+          <div class="pf"><select class="control" id="p_llvt" data-req data-opts="llvt"></select><label for="p_llvt">Lực lượng vũ trang<span class="req">*</span></label></div>
+          <div class="pf"><select class="control" id="p_dtnv" data-req data-opts="dtnv"></select><label for="p_dtnv">Đối tượng nghiệp vụ<span class="req">*</span></label></div>
+          <div class="pf"><input class="control" id="p_sucKhoe" /><label for="p_sucKhoe">Tình trạng sức khỏe</label></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pm-foot">
+      <span class="tm-note">Các trường có dấu <span class="req">*</span> là bắt buộc</span>
+      <div class="tm-foot-btns">
+        <button type="button" class="btn btn-k-neutral" data-pm-close>Đóng</button>
+        <button type="button" class="btn btn-k-primary" id="pmSave">Lưu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Popup: Thêm mới cơ quan, tổ chức liên quan (mở từ nút "Cơ quan tổ chức" ở mục 2) — cùng khung với popup người liên quan ===== -->
+<div class="pm-overlay" id="omOverlay" hidden>
+  <div class="pm tm-form" id="om" role="dialog" aria-modal="true" aria-labelledby="omTitle">
+    <div class="pm-head">
+      <h2 id="omTitle">Thêm mới cơ quan, tổ chức liên quan</h2>
+      <button type="button" class="pm-x" data-om-close aria-label="Đóng"><span data-icon="close" data-size="20"></span></button>
+    </div>
+
+    <div class="pm-body">
+      <!-- 3 khung trên cùng 1 màn hình (không chia tab) -->
+      <!-- Thông tin pháp nhân -->
+      <section class="pm-grp om-grp" aria-labelledby="omGt0">
+        <div class="pm-grp-h"><h3 class="pm-gt" id="omGt0">1. Thông tin pháp nhân</h3></div>
+        <div class="pm-grp-b">
+          <div class="pm-grid6">
+            <p class="pm-grp-note s6">Nhập Mã số thuế rồi bấm “Tra cứu” để lấy thông tin từ CSDL đăng ký doanh nghiệp.</p>
+            <div class="pf"><input class="control" id="o_mst" inputmode="numeric" maxlength="13" placeholder="VD: 0101234567" /><label for="o_mst">Mã số thuế</label></div>
+            <div class="pm-act"><button type="button" class="btn btn-k-primary" id="omLookup"><span data-icon="search" data-size="16"></span>Tra cứu</button></div>
+            <div class="om-roles s4" id="omRoles" role="group" aria-labelledby="omRolesL">
+              <span class="om-lbl" id="omRolesL">Tư cách<span class="req">*</span></span>
+              <div class="om-cks">
+                <label class="ck"><input type="checkbox" value="Cơ quan, tổ chức tố giác" />Cơ quan tố giác</label>
+                <label class="ck"><input type="checkbox" value="Cơ quan, tổ chức bị tố giác" />Cơ quan bị tố giác</label>
+                <label class="ck"><input type="checkbox" value="Cơ quan, tổ chức liên quan" id="omRoleLQ" />Cơ quan liên quan</label>
+              </div>
+            </div>
+
+            <div class="pf s2"><input class="control" id="o_khac" placeholder="Nhập khi chọn Cơ quan liên quan" disabled /><label for="o_khac">Cơ quan khác</label></div>
+            <div class="pf s2"><input class="control" id="o_tenVN" placeholder="Nhập tên bằng tiếng Việt" data-req /><label for="o_tenVN">Tên bằng tiếng Việt<span class="req">*</span></label></div>
+            <div class="pf s2"><input class="control" id="o_tenNN" placeholder="Nhập tên bằng tiếng nước ngoài" /><label for="o_tenNN">Tên bằng tiếng nước ngoài</label></div>
+
+            <div class="pf"><input class="control" id="o_tenVT" placeholder="Nhập tên viết tắt" /><label for="o_tenVT">Tên viết tắt</label></div>
+            <div class="pf"><input class="control" id="o_sdt" inputmode="tel" placeholder="Nhập số điện thoại" /><label for="o_sdt">Số điện thoại</label></div>
+            <div class="pf"><select class="control" id="o_quocGia"></select><label for="o_quocGia">Quốc gia</label></div>
+            <div class="pf"><input class="control" id="o_soQD" placeholder="Nhập số quyết định" /><label for="o_soQD">Quyết định thành lập số</label></div>
+            <div class="pf pf-ic"><input class="control" id="o_ngayQD" data-type="date" max="2026-11-17" placeholder="dd/mm/yyyy" /><label for="o_ngayQD">Ngày quyết định</label><span data-icon="calendar" data-size="16"></span></div>
+            <div class="pf"><input class="control" id="o_coQuanQD" placeholder="Nhập cơ quan ra quyết định" /><label for="o_coQuanQD">Cơ quan ra quyết định</label></div>
+
+            <div class="pf"><input class="control" id="o_soGCN" placeholder="Nhập số giấy chứng nhận" /><label for="o_soGCN">Giấy chứng nhận số</label></div>
+            <div class="pf pf-ic"><input class="control" id="o_ngayGCN" data-type="date" max="2026-11-17" placeholder="dd/mm/yyyy" /><label for="o_ngayGCN">Cấp ngày</label><span data-icon="calendar" data-size="16"></span></div>
+            <div class="pf s4"><input class="control" id="o_coQuanGCN" placeholder="Nhập cơ quan cấp giấy chứng nhận" /><label for="o_coQuanGCN">Cơ quan cấp GCN</label></div>
+
+            <div class="pf s6"><textarea class="control" id="o_tienAn" rows="2" placeholder="Nhập thông tin tiền án, tiền sự"></textarea><label for="o_tienAn">Thông tin tiền án, tiền sự</label></div>
+          </div>
+        </div>
+      </section>
+      <!-- Địa chỉ -->
+      <section class="pm-grp om-grp" aria-labelledby="omGt1">
+        <div class="pm-grp-h"><h3 class="pm-gt" id="omGt1">2. Địa chỉ</h3>
+          <label class="ck pm-old"><input type="checkbox" id="omDCCu" />Địa chỉ trước khi sáp nhập địa giới hành chính</label></div>
+        <div class="pm-grp-b"><div class="pm-addr" id="omAddr"></div></div>
+      </section>
+      <!-- Thông tin phân loại -->
+      <section class="pm-grp om-grp" id="omOther" aria-labelledby="omOtherT">
+        <div class="pm-grp-h"><h3 class="pm-gt" id="omOtherT">3. Thông tin phân loại</h3></div>
+        <div class="pm-grp-b">
+          <div class="om-radios" role="radiogroup" aria-labelledby="omOtherT">
+            <label class="om-rd"><input type="radio" class="tm-radio" name="omPhanLoai" value="Pháp nhân thương mại" />Pháp nhân thương mại</label>
+            <label class="om-rd"><input type="radio" class="tm-radio" name="omPhanLoai" value="Cơ quan thanh tra, kiểm tra" />Cơ quan thanh tra, kiểm tra</label>
+            <label class="om-rd"><input type="radio" class="tm-radio" name="omPhanLoai" value="Kiểm toán" />Kiểm toán</label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pm-foot">
+      <span class="tm-note">Các trường có dấu <span class="req">*</span> là bắt buộc</span>
+      <div class="tm-foot-btns">
+        <button type="button" class="btn btn-k-neutral" data-om-close>Đóng</button>
+        <button type="button" class="btn btn-k-primary" id="omSave">Lưu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Hộp thoại: Người/ cơ quan tố giác từ chối cung cấp thông tin (mở từ nút ở mục 2) ===== -->
+<div class="pm-overlay rf-overlay" id="rfOverlay" hidden>
+  <div class="rf tm-form" id="rf" role="dialog" aria-modal="true" aria-labelledby="rfTitle" aria-describedby="rfDesc">
+    <div class="pm-head">
+      <h2 id="rfTitle">Người/ cơ quan tố giác từ chối cung cấp thông tin</h2>
+      <button type="button" class="pm-x" data-rf-close aria-label="Đóng"><span data-icon="close" data-size="20"></span></button>
+    </div>
+    <div class="rf-body">
+      <p class="rf-desc" id="rfDesc">Ghi nhận trường hợp người/cơ quan tố giác không cung cấp thông tin cá nhân. Nhập lý do để lưu vào hồ sơ.</p>
+      <div class="om-roles" id="rfDT" role="radiogroup" aria-labelledby="rfDTL">
+        <span class="om-lbl" id="rfDTL">Đối tượng từ chối<span class="req">*</span></span>
+        <div class="om-radios">
+          <label class="om-rd"><input type="radio" class="tm-radio" name="rfDT" value="Cá nhân" checked />Cá nhân</label>
+          <label class="om-rd"><input type="radio" class="tm-radio" name="rfDT" value="Cơ quan, tổ chức" />Cơ quan, tổ chức</label>
+        </div>
+      </div>
+      <div class="pf"><textarea class="control" id="rfLyDo" rows="3" maxlength="1000" placeholder="Nhập lý do"></textarea><label for="rfLyDo">Lý do từ chối cung cấp thông tin<span class="req">*</span></label><div class="rf-err" id="rfErr" hidden>Vui lòng nhập lý do từ chối cung cấp thông tin</div></div>
+    </div>
+    <div class="pm-foot">
+      <span></span>
+      <div class="tm-foot-btns">
+        <button type="button" class="btn btn-k-neutral" data-rf-close>Đóng</button>
+        <button type="button" class="btn btn-k-primary" id="rfOk">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="flyout" id="flyout"></div>
+
+<script>
+// Icon lấy trực tiếp từ UI KIT (Figma C01 › UI KIT), viewBox 24x24, tô bằng currentColor.
+// Path bắt đầu bằng "E" dùng fill-rule="evenodd".
+const ICONS = {
+  upload: ["SM12 15V4.5", "SM7.5 9L12 4.5L16.5 9", "SM4.5 15V18.5C4.5 19.33 5.17 20 6 20H18C18.83 20 19.5 19.33 19.5 18.5V15"],
+  copy: ["SM10 9H18.5C19.33 9 20 9.67 20 10.5V19C20 19.83 19.33 20.5 18.5 20.5H10C9.17 20.5 8.5 19.83 8.5 19V10.5C8.5 9.67 9.17 9 10 9Z", "SM15.5 9V5.5C15.5 4.67 14.83 4 14 4H5.5C4.67 4 4 4.67 4 5.5V14C4 14.83 4.67 15.5 5.5 15.5H8.5"],
+  edit: ["SM4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z", "SM13.5 6.5L17.5 10.5"],
+  eye: ["SM2.5 12C2.5 12 6 5.5 12 5.5C18 5.5 21.5 12 21.5 12C21.5 12 18 18.5 12 18.5C6 18.5 2.5 12 2.5 12Z", "SM12 15C13.66 15 15 13.66 15 12C15 10.34 13.66 9 12 9C10.34 9 9 10.34 9 12C9 13.66 10.34 15 12 15Z"],
+  minus: ["SM5 12H19"],
+  dashboard: ["M5.89 22H3.68C3.36 22 3.04 21.94 2.75 21.81C2.46 21.68 2.19 21.5 1.96 21.27C1.74 21.04 1.56 20.76 1.43 20.46C1.31 20.16 1.25 19.84 1.25 19.51V4.49C1.25 3.83 1.51 3.2 1.960 2.73C2.42 2.26 3.04 2 3.68 2H5.89C6.53 2 7.15 2.26 7.61 2.73C8.06 3.2 8.32 3.83 8.32 4.49V19.51C8.32 19.84 8.26 20.16 8.14 20.46C8.01 20.76 7.83 21.04 7.61 21.27C7.38 21.5 7.11 21.68 6.82 21.81C6.53 21.94 6.21 22 5.89 22V22ZM3.68 3.54C3.43 3.54 3.2 3.64 3.02 3.82C2.85 4 2.75 4.24 2.75 4.49V19.51C2.75 19.76 2.85 20 3.02 20.18C3.11 20.27 3.21 20.34 3.32 20.39C3.44 20.44 3.56 20.46 3.68 20.46H5.89C6.14 20.46 6.37 20.36 6.55 20.18C6.72 20 6.82 19.76 6.82 19.51V4.49C6.82 4.24 6.72 4 6.55 3.82C6.37 3.64 6.14 3.54 5.89 3.54H3.68ZM20.34 22H12.18C11.54 22 10.93 21.74 10.48 21.27C10.03 20.81 9.78 20.18 9.78 19.53V15.21C9.78 14.56 10.03 13.93 10.48 13.47C10.93 13 11.54 12.74 12.18 12.74H20.34C20.98 12.74 21.59 13 22.04 13.46C22.5 13.93 22.75 14.55 22.75 15.21V19.53C22.75 20.18 22.5 20.81 22.04 21.28C21.59 21.74 20.98 22 20.34 22V22ZM12.18 14.28C12.06 14.28 11.94 14.3 11.83 14.35C11.72 14.4 11.62 14.46 11.54 14.55C11.46 14.64 11.39 14.74 11.35 14.85C11.3 14.97 11.28 15.09 11.28 15.21V19.53C11.28 19.65 11.3 19.77 11.35 19.88C11.39 20 11.46 20.1 11.54 20.19C11.62 20.27 11.72 20.34 11.83 20.39C11.94 20.44 12.06 20.46 12.18 20.46H20.34C20.58 20.46 20.81 20.36 20.98 20.19C21.15 20.01 21.25 19.78 21.25 19.53V15.21C21.25 14.96 21.15 14.73 20.98 14.55C20.81 14.38 20.58 14.28 20.34 14.28H12.18ZM20.34 11.2H12.18C11.54 11.2 10.94 10.94 10.49 10.48C10.04 10.02 9.78 9.39 9.78 8.74V4.47C9.78 3.82 10.03 3.19 10.48 2.73C10.93 2.26 11.54 2 12.18 2H20.34C20.98 2 21.59 2.26 22.04 2.72C22.5 3.19 22.75 3.82 22.75 4.47V8.79C22.75 9.44 22.49 10.07 22.04 10.53C21.59 10.99 20.98 11.25 20.34 11.25V11.2ZM12.18 3.54C12.06 3.54 11.94 3.56 11.83 3.61C11.72 3.66 11.62 3.73 11.54 3.81C11.46 3.9 11.39 4 11.35 4.12C11.3 4.23 11.28 4.35 11.28 4.47V8.79C11.28 9.03 11.37 9.27 11.54 9.44C11.71 9.62 11.94 9.71 12.18 9.71H20.34C20.46 9.71 20.58 9.69 20.69 9.65C20.8 9.6 20.9 9.53 20.98 9.45C21.07 9.36 21.13 9.26 21.18 9.150C21.23 9.03 21.25 8.91 21.25 8.79V4.47C21.25 4.22 21.15 3.99 20.98 3.81C20.81 3.64 20.58 3.54 20.34 3.54H12.18Z"],
+  doc: ["M17.86 9.98C17.86 10.09 17.84 10.2 17.8 10.3C17.75 10.4 17.69 10.49 17.61 10.57C17.54 10.65 17.44 10.71 17.34 10.75C17.24 10.8 17.13 10.82 17.02 10.82H7.03C6.8 10.82 6.59 10.73 6.43 10.57C6.27 10.42 6.18 10.2 6.18 9.98C6.18 9.76 6.27 9.55 6.43 9.39C6.59 9.23 6.8 9.14 7.03 9.14H17.02C17.13 9.14 17.24 9.16 17.34 9.21C17.44 9.25 17.54 9.31 17.61 9.39C17.69 9.47 17.75 9.56 17.8 9.66C17.84 9.76 17.86 9.87 17.86 9.98ZM13.49 14.38H7.08C6.86 14.38 6.64 14.46 6.48 14.62C6.32 14.78 6.23 14.99 6.23 15.21C6.23 15.44 6.32 15.65 6.48 15.81C6.64 15.96 6.86 16.05 7.08 16.05H13.51C13.73 16.05 13.95 15.96 14.11 15.81C14.27 15.65 14.36 15.44 14.36 15.21C14.36 14.99 14.27 14.78 14.11 14.62C13.95 14.46 13.73 14.38 13.51 14.38H13.49ZM22.83 8.48V16.43C22.83 18.2 22.11 19.89 20.84 21.14C19.57 22.39 17.85 23.09 16.05 23.09H7.92C6.13 23.09 4.41 22.39 3.14 21.14C1.87 19.89 1.15 18.2 1.15 16.43V8.48C1.15 6.83 1.77 5.25 2.89 4.03C4 2.8 5.53 2.03 7.19 1.85V1.72C7.19 1.5 7.28 1.3 7.43 1.15C7.59 0.99 7.79 0.91 8.01 0.91C8.23 0.91 8.44 0.99 8.59 1.15C8.74 1.3 8.83 1.5 8.83 1.72V1.8H15.17V1.72C15.17 1.5 15.25 1.3 15.41 1.15C15.56 0.99 15.77 0.91 15.99 0.91C16.21 0.91 16.41 0.99 16.57 1.15C16.72 1.3 16.81 1.5 16.81 1.72V1.85C18.47 2.02 20.01 2.79 21.12 4.02C22.24 5.24 22.85 6.83 22.85 8.48H22.83ZM21.19 8.48C21.2 7.27 20.76 6.09 19.96 5.17C19.15 4.26 18.04 3.66 16.82 3.49V3.68C16.82 3.9 16.73 4.1 16.58 4.25C16.42 4.4 16.22 4.49 16 4.49C15.78 4.49 15.57 4.4 15.42 4.25C15.27 4.1 15.18 3.9 15.18 3.68V3.4H8.83V3.67C8.83 3.89 8.74 4.09 8.59 4.24C8.44 4.39 8.23 4.48 8.01 4.48C7.79 4.48 7.59 4.39 7.43 4.24C7.28 4.09 7.19 3.89 7.19 3.67V3.49C5.98 3.67 4.87 4.27 4.07 5.19C3.27 6.1 2.83 7.27 2.82 8.48V16.43C2.82 17.77 3.37 19.05 4.33 20C5.29 20.94 6.6 21.48 7.96 21.48H16.11C17.47 21.48 18.77 20.94 19.74 20C20.7 19.05 21.24 17.77 21.24 16.43L21.19 8.48Z"],
+  building: ["M18.2 19.7H16.7C16.3 19.7 15.9 19.6 15.6 19.3C15.3 19 15.1 18.6 15.1 18.1V10.1H14.3V18.1C14.3 18.3 14.3 18.5 14.2 18.7C14.1 18.9 14 19.1 13.8 19.3C13.7 19.4 13.5 19.5 13.3 19.6C13.1 19.7 12.9 19.7 12.7 19.7H11.2C11 19.7 10.8 19.7 10.6 19.6C10.4 19.5 10.2 19.4 10.1 19.3C9.9 19.1 9.8 18.9 9.7 18.7C9.6 18.5 9.6 18.3 9.6 18.1V10.1H8.7V18.1C8.7 18.3 8.6 18.6 8.5 18.8C8.5 18.9 8.3 19.1 8.2 19.3C8 19.4 7.8 19.5 7.6 19.6C7.4 19.7 7.2 19.7 7 19.7H5.6C5.3 19.7 5.1 19.7 4.9 19.6C4.7 19.5 4.6 19.4 4.4 19.3C4.3 19.1 4.2 18.9 4.1 18.7C4 18.5 4 18.3 4 18.1V10.1H3.5C3 10.1 2.6 10 2.2 9.7C1.8 9.4 1.5 9.1 1.4 8.6C1.3 8.3 1.3 7.9 1.5 7.5C1.6 7.1 1.9 6.9 2.3 6.7L9.9 1.9C10.5 1.5 11.2 1.3 12 1.3C12.7 1.3 13.4 1.5 14 1.9L21.6 6.6C22 6.8 22.3 7.1 22.4 7.5C22.6 7.8 22.6 8.3 22.5 8.6C22.4 9.1 22.1 9.4 21.7 9.7C21.3 10 20.9 10.1 20.4 10.1H19.8V18.1C19.8 18.3 19.8 18.5 19.7 18.7C19.6 18.9 19.5 19.1 19.4 19.3C19.2 19.4 19 19.5 18.8 19.6C18.7 19.7 18.4 19.7 18.2 19.7ZM13.6 8.6H15.9C16 8.6 16.1 8.6 16.2 8.6C16.3 8.7 16.4 8.7 16.4 8.8C16.5 8.9 16.6 9 16.6 9C16.6 9.1 16.6 9.2 16.6 9.3V18.1C16.6 18.2 16.7 18.2 16.7 18.2C16.7 18.2 16.7 18.3 16.8 18.3H18.3C18.3 18.3 18.3 18.3 18.3 18.2C18.3 18.2 18.3 18.2 18.4 18.2V9.3C18.4 9.1 18.5 8.9 18.6 8.8C18.7 8.7 18.9 8.6 19.1 8.6H20.5C20.8 8.6 21.1 8.4 21.1 8.2C21.2 8.1 21.1 8 20.9 7.9L13.2 3.2C12.8 2.9 12.4 2.8 12 2.8C11.5 2.8 11.1 2.9 10.7 3.2L3.1 7.9C2.9 8 2.8 8.1 2.9 8.2C2.9 8.4 3.1 8.6 3.5 8.6H4.7C4.9 8.6 5.1 8.7 5.2 8.8C5.4 8.9 5.4 9.1 5.4 9.3V18.2H5.5C5.5 18.3 5.5 18.3 5.6 18.3H7L7.1 18.2C7.1 18.2 7.1 18.2 7.1 18.1V9.3C7.1 9.2 7.2 9.1 7.2 9C7.2 9 7.3 8.9 7.4 8.8C7.4 8.7 7.5 8.7 7.6 8.6C7.7 8.6 7.8 8.6 7.9 8.6H10.3C10.5 8.6 10.7 8.7 10.8 8.8C11 8.9 11 9.1 11 9.3V18.2C11.1 18.2 11.1 18.2 11.1 18.2C11.1 18.3 11.1 18.3 11.2 18.3H12.7C12.7 18.3 12.7 18.3 12.7 18.2C12.8 18.2 12.8 18.2 12.8 18.2V9.3C12.8 9.2 12.8 9.1 12.8 9C12.9 8.9 12.9 8.9 13 8.8C13.1 8.7 13.2 8.7 13.3 8.6C13.4 8.6 13.5 8.6 13.6 8.6ZM21.8 21.8C21.8 21.6 21.7 21.4 21.6 21.3C21.5 21.2 21.3 21.1 21.1 21.1H2.5C2.3 21.1 2.1 21.2 1.9 21.3C1.8 21.4 1.7 21.6 1.7 21.8C1.7 22 1.8 22.2 1.9 22.4C2.1 22.5 2.3 22.6 2.5 22.6H21.1C21.3 22.6 21.5 22.5 21.6 22.4C21.7 22.2 21.8 22 21.8 21.8Z"],
+  document: ["M4.1 18.5V5.5C4.1 4.6 4.46 3.73 5.1 3.1C5.73 2.46 6.6 2.1 7.5 2.1H14L14.09 2.1C14.29 2.13 14.49 2.22 14.64 2.36L19.64 7.36C19.81 7.53 19.9 7.76 19.9 8V18.5C19.9 19.4 19.54 20.27 18.9 20.9C18.27 21.54 17.4 21.9 16.5 21.9H7.5C6.6 21.9 5.73 21.54 5.1 20.9C4.46 20.27 4.1 19.4 4.1 18.5ZM5.9 18.5C5.9 18.92 6.07 19.33 6.37 19.63C6.67 19.93 7.08 20.1 7.5 20.1H16.5C16.92 20.1 17.33 19.93 17.63 19.63C17.93 19.33 18.1 18.92 18.1 18.5V8.37L13.63 3.9H7.5C7.08 3.9 6.67 4.07 6.37 4.37C6.07 4.67 5.9 5.08 5.9 5.5V18.5Z", "M13 16.1C13.5 16.1 13.9 16.5 13.9 17C13.9 17.5 13.5 17.9 13 17.9H9C8.5 17.9 8.1 17.5 8.1 17C8.1 16.5 8.5 16.1 9 16.1H13ZM15 12.1C15.5 12.1 15.9 12.5 15.9 13C15.9 13.5 15.5 13.9 15 13.9H9C8.5 13.9 8.1 13.5 8.1 13C8.1 12.5 8.5 12.1 9 12.1H15ZM13.1 3C13.1 2.5 13.5 2.1 14 2.1C14.5 2.1 14.9 2.5 14.9 3V7.1H19C19.5 7.1 19.9 7.5 19.9 8C19.9 8.5 19.5 8.9 19 8.9H14C13.5 8.9 13.1 8.5 13.1 8V3Z"],
+  cube: ["M22.14 8.29C22.09 7.9 21.99 7.52 21.84 7.16H21.9L21.52 6.49C21.5 6.46 21.47 6.42 21.45 6.39L21.12 5.83C20.9 5.55 20.65 5.3 20.37 5.09L20.29 5.02C20.12 4.88 19.94 4.76 19.75 4.65L14.5 1.57C13.75 1.14 12.89 0.91 12.02 0.91C11.15 0.91 10.29 1.14 9.54 1.57L4.29 4.65L3.75 5.01L3.63 5.12C3.15 5.49 2.75 5.95 2.44 6.46L2.06 7.13H2.12C1.9 7.69 1.78 8.29 1.78 8.9V15.05C1.78 15.92 2.01 16.77 2.44 17.52C2.88 18.28 3.5 18.9 4.25 19.34L9.5 22.41C10.07 22.74 10.7 22.95 11.35 23.04V23.09H11.96H12.24H12.72H12.86L13.32 22.98L13.53 22.91C13.65 22.91 13.77 22.84 13.9 22.79C14.09 22.71 14.28 22.62 14.46 22.51L19.71 19.44C20.48 19 21.13 18.36 21.57 17.59C22.02 16.82 22.24 15.94 22.23 15.05V8.9C22.21 8.69 22.18 8.49 22.14 8.29V8.29ZM10.27 2.94C10.79 2.65 11.38 2.49 11.98 2.49C12.58 2.49 13.17 2.65 13.69 2.94L18.94 6.02L19.34 6.29L19.46 6.4L19.69 6.6L15.05 9.32L11.98 11.08L4.24 6.6C4.31 6.52 4.39 6.45 4.48 6.38L4.59 6.28L4.99 6.01L10.27 2.94ZM10.27 20.99L5.02 17.91C4.51 17.62 4.09 17.2 3.79 16.7C3.5 16.2 3.33 15.63 3.32 15.05V8.9C3.31 8.55 3.37 8.21 3.47 7.88L11.22 12.35L11.33 21.29C10.96 21.25 10.6 21.15 10.27 20.99V20.99ZM20.64 15.05C20.64 15.65 20.49 16.24 20.19 16.76C19.89 17.27 19.46 17.7 18.94 18L13.69 21.08C13.44 21.23 13.16 21.34 12.87 21.42L12.76 12.5L20.49 7.94C20.53 8.06 20.56 8.19 20.58 8.32C20.57 8.35 20.57 8.38 20.58 8.42C20.59 8.58 20.59 8.74 20.58 8.9L20.64 15.05Z"],
+  scan: ["M9.37 11.51H6.87C6.3 11.51 5.75 11.29 5.35 10.89C4.95 10.48 4.72 9.94 4.72 9.37V6.87C4.72 6.3 4.95 5.75 5.35 5.35C5.75 4.95 6.3 4.72 6.87 4.72H9.37C9.94 4.72 10.48 4.95 10.89 5.35C11.29 5.75 11.51 6.3 11.51 6.87V9.37C11.51 9.94 11.29 10.48 10.89 10.89C10.48 11.29 9.94 11.51 9.37 11.51V11.51ZM6.87 6.18C6.68 6.18 6.51 6.25 6.38 6.38C6.25 6.51 6.18 6.68 6.18 6.87V9.37C6.18 9.55 6.25 9.73 6.38 9.86C6.51 9.99 6.68 10.06 6.87 10.06H9.37C9.55 10.06 9.73 9.99 9.86 9.86C9.99 9.73 10.06 9.55 10.06 9.37V6.87C10.06 6.68 9.99 6.51 9.86 6.38C9.73 6.25 9.55 6.18 9.37 6.18H6.87ZM17.13 11.51H14.63C14.06 11.51 13.52 11.29 13.11 10.89C12.71 10.48 12.49 9.94 12.49 9.37V6.87C12.49 6.3 12.71 5.75 13.11 5.35C13.52 4.95 14.06 4.72 14.63 4.72H17.13C17.42 4.72 17.69 4.78 17.95 4.89C18.21 4.99 18.45 5.15 18.65 5.35C18.85 5.55 19.01 5.79 19.11 6.05C19.22 6.31 19.28 6.58 19.28 6.87V9.37C19.28 9.65 19.22 9.93 19.11 10.19C19.01 10.45 18.85 10.69 18.65 10.89C18.45 11.09 18.21 11.24 17.95 11.35C17.69 11.46 17.42 11.51 17.13 11.51V11.51ZM14.63 6.18C14.45 6.18 14.27 6.25 14.14 6.38C14.01 6.51 13.94 6.68 13.94 6.87V9.37C13.94 9.55 14.01 9.73 14.14 9.86C14.27 9.99 14.45 10.06 14.63 10.06H17.13C17.32 10.06 17.49 9.99 17.62 9.86C17.75 9.73 17.82 9.55 17.82 9.37V6.87C17.82 6.68 17.75 6.51 17.62 6.38C17.49 6.25 17.32 6.18 17.13 6.18H14.63ZM9.37 19.28H6.87C6.58 19.28 6.31 19.22 6.05 19.11C5.79 19.01 5.55 18.85 5.35 18.65C5.15 18.45 4.99 18.21 4.89 17.950C4.78 17.69 4.72 17.42 4.72 17.13V14.63C4.72 14.06 4.95 13.52 5.35 13.11C5.75 12.71 6.3 12.49 6.87 12.49H9.37C9.94 12.49 10.48 12.71 10.89 13.11C11.29 13.52 11.51 14.06 11.51 14.63V17.13C11.51 17.42 11.46 17.69 11.35 17.95C11.24 18.21 11.09 18.45 10.89 18.65C10.69 18.85 10.45 19.01 10.19 19.11C9.93 19.22 9.65 19.28 9.37 19.28V19.28ZM6.87 13.94C6.68 13.94 6.51 14.01 6.38 14.14C6.25 14.27 6.18 14.45 6.18 14.63V17.13C6.18 17.32 6.25 17.49 6.38 17.62C6.51 17.75 6.68 17.82 6.87 17.82H9.37C9.55 17.82 9.73 17.75 9.86 17.62C9.99 17.49 10.06 17.32 10.06 17.13V14.63C10.06 14.45 9.99 14.27 9.86 14.14C9.73 14.01 9.55 13.94 9.37 13.94H6.87ZM17.13 19.28H14.63C14.35 19.28 14.07 19.22 13.81 19.11C13.55 19.01 13.31 18.85 13.11 18.65C12.91 18.45 12.76 18.21 12.65 17.95C12.54 17.69 12.49 17.42 12.49 17.13V14.63C12.49 14.06 12.71 13.52 13.11 13.11C13.52 12.71 14.06 12.49 14.63 12.49H17.13C17.42 12.49 17.69 12.54 17.95 12.65C18.21 12.76 18.45 12.91 18.65 13.11C18.85 13.31 19.01 13.55 19.11 13.81C19.22 14.07 19.28 14.35 19.28 14.63V17.13C19.28 17.42 19.22 17.69 19.11 17.95C19.01 18.21 18.85 18.45 18.65 18.65C18.45 18.85 18.21 19.01 17.95 19.11C17.69 19.22 17.42 19.28 17.13 19.28V19.28ZM14.63 13.94C14.45 13.94 14.27 14.01 14.14 14.14C14.01 14.27 13.94 14.45 13.94 14.63V17.13C13.94 17.32 14.01 17.49 14.14 17.62C14.27 17.75 14.45 17.82 14.63 17.82H17.13C17.32 17.82 17.49 17.75 17.62 17.62C17.75 17.49 17.82 17.32 17.82 17.13V14.63C17.82 14.45 17.75 14.27 17.62 14.14C17.49 14.01 17.32 13.94 17.13 13.94H14.63ZM2.98 9.09V6.42C2.98 5.51 3.35 4.63 3.99 3.98C4.63 3.33 5.51 2.96 6.42 2.96H8.66C8.85 2.96 9.04 2.88 9.18 2.74C9.31 2.61 9.39 2.42 9.39 2.23C9.39 2.03 9.31 1.85 9.18 1.71C9.04 1.58 8.85 1.5 8.66 1.5H6.42C5.12 1.5 3.86 2.02 2.94 2.94C2.02 3.86 1.5 5.12 1.5 6.42V9.09C1.5 9.28 1.58 9.47 1.71 9.6C1.85 9.74 2.03 9.82 2.23 9.82C2.42 9.82 2.61 9.74 2.74 9.6C2.88 9.47 2.96 9.28 2.96 9.09H2.98ZM22.5 9.09V6.42C22.5 5.12 21.98 3.87 21.06 2.94C20.14 2.02 18.89 1.5 17.59 1.5H14.49C14.3 1.5 14.12 1.58 13.98 1.71C13.84 1.85 13.77 2.03 13.77 2.23C13.77 2.42 13.84 2.61 13.98 2.74C14.12 2.88 14.3 2.96 14.49 2.96H17.59C18.51 2.96 19.39 3.32 20.03 3.97C20.68 4.62 21.04 5.5 21.04 6.42V9.09C21.04 9.28 21.12 9.47 21.26 9.6C21.39 9.74 21.58 9.82 21.77 9.82C21.97 9.82 22.15 9.74 22.29 9.6C22.42 9.47 22.5 9.28 22.5 9.09ZM9.39 21.77C9.39 21.58 9.31 21.4 9.17 21.26C9.04 21.12 8.85 21.05 8.66 21.04H6.42C5.5 21.04 4.62 20.68 3.97 20.03C3.32 19.38 2.96 18.5 2.96 17.58V14.91C2.96 14.72 2.88 14.53 2.74 14.4C2.61 14.26 2.42 14.18 2.23 14.18C2.03 14.18 1.85 14.26 1.71 14.4C1.58 14.53 1.5 14.72 1.5 14.91V17.58C1.5 18.88 2.02 20.14 2.94 21.06C3.86 21.98 5.12 22.5 6.42 22.5H8.66C8.85 22.5 9.04 22.42 9.17 22.28C9.31 22.15 9.39 21.96 9.39 21.77V21.77ZM22.5 17.58V14.91C22.5 14.72 22.42 14.53 22.29 14.4C22.15 14.26 21.97 14.18 21.77 14.18C21.58 14.18 21.39 14.26 21.26 14.4C21.12 14.53 21.04 14.72 21.04 14.91V17.58C21.04 18.5 20.68 19.38 20.03 20.03C19.39 20.68 18.51 21.04 17.59 21.04H14.49C14.3 21.04 14.12 21.12 13.98 21.26C13.84 21.39 13.77 21.58 13.77 21.77C13.77 21.97 13.84 22.15 13.98 22.29C14.12 22.42 14.3 22.5 14.49 22.5H17.59C18.89 22.5 20.14 21.98 21.06 21.06C21.98 20.13 22.5 18.88 22.5 17.58V17.58Z"],
+  layers: ["M10.86 1.85C11.08 1.77 11.32 1.78 11.54 1.89L20.74 6.59C21.02 6.74 21.2 7.03 21.2 7.35C21.2 7.66 21.03 7.96 20.74 8.1L11.54 12.9C11.3 13.03 11 13.03 10.76 12.9L1.56 8.1C1.28 7.96 1.1 7.66 1.1 7.35C1.1 7.03 1.28 6.74 1.56 6.59L10.76 1.89L10.86 1.85ZM3.8 7.36L11.15 11.19L18.5 7.36L11.15 3.6L3.8 7.36Z", "M19.96 15.25C20.37 15.03 20.89 15.19 21.1 15.61C21.32 16.02 21.16 16.54 20.74 16.75L11.54 21.55C11.3 21.68 11 21.68 10.76 21.55L1.56 16.75C1.14 16.54 0.98 16.02 1.2 15.61C1.41 15.19 1.93 15.03 2.34 15.25L11.15 19.84L19.96 15.25ZM19.96 11.45C20.37 11.23 20.89 11.39 21.1 11.81C21.32 12.22 21.16 12.74 20.74 12.95L11.54 17.75C11.3 17.88 11 17.88 10.76 17.75L1.56 12.95C1.14 12.74 0.98 12.22 1.2 11.81C1.41 11.39 1.93 11.23 2.34 11.45L11.15 16.04L19.96 11.45Z"],
+  data: ["M15.21 5.87C15.21 6.39 15.42 6.89 15.78 7.25C16.15 7.62 16.65 7.83 17.17 7.83H20.53C21.05 7.83 21.55 7.62 21.92 7.25C22.28 6.89 22.49 6.39 22.49 5.87V4.43C22.49 3.91 22.28 3.41 21.92 3.05C21.55 2.68 21.05 2.47 20.53 2.47H17.21C16.69 2.47 16.19 2.68 15.82 3.05C15.46 3.41 15.25 3.91 15.25 4.43H9.81V4.23C9.81 3.49 9.52 2.78 9 2.26C8.48 1.74 7.77 1.45 7.03 1.45H4.25C3.51 1.45 2.8 1.74 2.28 2.26C1.76 2.78 1.47 3.49 1.47 4.23V6.03C1.47 6.77 1.76 7.48 2.28 8C2.8 8.52 3.51 8.81 4.25 8.81H7.03C7.77 8.81 8.48 8.52 9 8C9.52 7.48 9.81 6.77 9.81 6.03V5.87H11.77V17.71C11.77 18.47 12.08 19.21 12.62 19.74C13.16 20.28 13.89 20.59 14.65 20.59H15.21C15.21 21.11 15.42 21.61 15.78 21.98C16.15 22.34 16.65 22.55 17.17 22.55H20.53C21.05 22.55 21.55 22.34 21.92 21.98C22.28 21.61 22.49 21.11 22.49 20.59V19.15C22.49 18.63 22.28 18.13 21.92 17.77C21.55 17.4 21.05 17.19 20.53 17.19H17.21C16.69 17.19 16.19 17.4 15.82 17.77C15.46 18.13 15.25 18.63 15.25 19.15H14.69C14.32 19.15 13.96 19.01 13.7 18.74C13.43 18.48 13.29 18.12 13.29 17.75V13.23H15.25C15.25 13.75 15.46 14.25 15.82 14.61C16.19 14.98 16.69 15.19 17.21 15.19H20.57C21.09 15.19 21.59 14.98 21.96 14.61C22.32 14.25 22.53 13.75 22.53 13.23V11.79C22.53 11.27 22.32 10.77 21.96 10.41C21.59 10.04 21.09 9.83 20.57 9.83H17.21C16.69 9.83 16.19 10.04 15.82 10.41C15.46 10.77 15.25 11.27 15.25 11.79H13.29V5.91L15.21 5.87ZM16.68 4.43C16.68 4.29 16.74 4.16 16.84 4.06C16.94 3.96 17.07 3.9 17.21 3.9H20.57C20.71 3.9 20.84 3.96 20.94 4.06C21.04 4.16 21.1 4.29 21.1 4.43V5.83C21.1 5.97 21.04 6.1 20.94 6.2C20.84 6.3 20.71 6.36 20.57 6.36H17.21C17.07 6.36 16.94 6.3 16.84 6.2C16.74 6.1 16.68 5.97 16.68 5.83V4.43ZM8.34 6.03C8.34 6.38 8.2 6.71 7.95 6.95C7.71 7.2 7.38 7.34 7.03 7.34H4.25C3.9 7.34 3.57 7.2 3.33 6.95C3.08 6.71 2.94 6.38 2.94 6.03V4.23C2.94 3.88 3.08 3.55 3.33 3.31C3.57 3.06 3.9 2.92 4.25 2.92H7.03C7.38 2.92 7.71 3.06 7.95 3.31C8.2 3.55 8.34 3.88 8.34 4.23V6.03ZM16.68 19.15C16.68 19.01 16.74 18.88 16.84 18.78C16.94 18.68 17.07 18.62 17.21 18.62H20.57C20.71 18.62 20.84 18.68 20.94 18.78C21.04 18.88 21.1 19.01 21.1 19.15V20.55C21.1 20.69 21.04 20.82 20.94 20.92C20.84 21.02 20.71 21.08 20.57 21.08H17.21C17.07 21.08 16.94 21.02 16.84 20.92C16.74 20.82 16.68 20.69 16.68 20.55V19.15ZM16.68 11.79C16.68 11.65 16.74 11.52 16.84 11.42C16.94 11.32 17.07 11.26 17.21 11.26H20.57C20.71 11.26 20.84 11.32 20.94 11.42C21.04 11.52 21.1 11.65 21.1 11.79V13.19C21.1 13.33 21.04 13.46 20.94 13.56C20.84 13.66 20.71 13.72 20.57 13.72H17.21C17.07 13.72 16.94 13.66 16.84 13.56C16.74 13.46 16.68 13.33 16.68 13.19V11.79Z"],
+  switch: ["M6.9 11.9C7.23 11.57 7.77 11.57 8.1 11.9C8.43 12.23 8.43 12.77 8.1 13.1L5.05 16.15H21C21.47 16.15 21.85 16.53 21.85 17C21.85 17.47 21.47 17.85 21 17.85H5.05L8.1 20.9C8.43 21.23 8.43 21.77 8.1 22.1C7.77 22.43 7.23 22.43 6.9 22.1L2.4 17.6C2.07 17.27 2.07 16.73 2.4 16.4L6.9 11.9ZM15.9 1.9C16.23 1.57 16.77 1.57 17.1 1.9L21.6 6.4C21.93 6.73 21.93 7.27 21.6 7.6L17.1 12.1C16.77 12.43 16.23 12.43 15.9 12.1C15.57 11.77 15.57 11.23 15.9 10.9L18.95 7.85H3C2.53 7.85 2.15 7.47 2.15 7C2.15 6.53 2.53 6.15 3 6.15H18.95L15.9 3.1C15.57 2.77 15.57 2.23 15.9 1.9Z"],
+  grid: ["M8.8 4.75C8.8 4.34 8.46 4 8.05 4H4.75C4.34 4 4 4.34 4 4.75V8.05C4 8.46 4.34 8.8 4.75 8.8H8.05C8.46 8.8 8.8 8.46 8.8 8.05V4.75ZM10.5 8.05C10.5 9.4 9.4 10.5 8.05 10.5H4.75C3.4 10.5 2.3 9.4 2.3 8.05V4.75C2.3 3.4 3.4 2.3 4.75 2.3H8.05C9.4 2.3 10.5 3.4 10.5 4.75V8.05Z", "M19.15 4.75C19.15 4.34 18.81 4 18.4 4H15.1C14.69 4 14.35 4.34 14.35 4.75V8.05C14.35 8.46 14.69 8.8 15.1 8.8H18.4C18.81 8.8 19.15 8.46 19.15 8.05V4.75ZM20.85 8.05C20.85 9.4 19.75 10.5 18.4 10.5H15.1C13.75 10.5 12.65 9.4 12.65 8.05V4.75C12.65 3.4 13.75 2.3 15.1 2.3H18.4C19.75 2.3 20.85 3.4 20.85 4.75V8.05Z", "M8.8 15.1C8.8 14.69 8.46 14.35 8.05 14.35H4.75C4.34 14.35 4 14.69 4 15.1V18.4C4 18.81 4.34 19.15 4.75 19.15H8.05C8.46 19.15 8.8 18.81 8.8 18.4V15.1ZM10.5 18.4C10.5 19.75 9.4 20.85 8.05 20.85H4.75C3.4 20.85 2.3 19.75 2.3 18.4V15.1C2.3 13.75 3.4 12.65 4.75 12.65H8.05C9.4 12.65 10.5 13.75 10.5 15.1V18.4Z", "M19.15 15.1C19.15 14.69 18.81 14.35 18.4 14.35H15.1C14.69 14.35 14.35 14.69 14.35 15.1V18.4C14.35 18.81 14.69 19.15 15.1 19.15H18.4C18.81 19.15 19.15 18.81 19.15 18.4V15.1ZM20.85 18.4C20.85 19.75 19.75 20.85 18.4 20.85H15.1C13.75 20.85 12.65 19.75 12.65 18.4V15.1C12.65 13.75 13.75 12.65 15.1 12.65H18.4C19.75 12.65 20.85 13.75 20.85 15.1V18.4Z"],
+  search: ["M11 2C16 2 20 6 20 11C20 13.2 19.2 15.2 18 16.8L21.6 20.4C22 20.8 22 21.3 21.6 21.6C21.3 22 20.8 22 20.4 21.6L16.8 18C15.2 19.2 13.2 20 11 20C6 20 2 16 2 11C2 6 6 2 11 2ZM11 3.7C7 3.7 3.7 7 3.7 11C3.7 15.1 7 18.4 11 18.4C15.1 18.4 18.4 15.1 18.4 11C18.4 7 15.1 3.7 11 3.7Z"],
+  bell: ["M19.9 14.2C19 12.9 18.6 11.4 18.6 9.9V9.7C18.6 8.1 18 6.5 16.9 5.3C15.8 4.1 14.3 3.3 12.7 3.2V2C12.7 1.8 12.6 1.6 12.5 1.4C12.3 1.3 12.1 1.2 11.9 1.2C11.7 1.2 11.5 1.3 11.4 1.4C11.2 1.6 11.1 1.8 11.1 2V3.2C10.6 3.3 10 3.4 9.5 3.7C8.3 4.1 7.3 5 6.6 6.1C5.9 7.1 5.5 8.4 5.5 9.7C5.5 11.3 5 12.9 4 14.3L3.3 15.2C3 15.7 2.8 16.2 2.8 16.7C2.7 17.3 2.8 17.8 3.1 18.3C3.3 18.8 3.7 19.2 4.2 19.5C4.6 19.8 5.2 19.9 5.7 19.9H9.1V20.3C9.2 21 9.5 21.6 10.1 22C10.6 22.5 11.2 22.7 11.9 22.7C12.6 22.7 13.2 22.5 13.7 22C14.2 21.6 14.6 21 14.7 20.3V19.9H18.2C18.7 19.9 19.2 19.8 19.7 19.5C20.1 19.2 20.5 18.8 20.8 18.3C21 17.9 21.1 17.3 21.1 16.8C21.1 16.2 20.9 15.7 20.6 15.3L19.9 14.2ZM13.1 20.1C13.1 20.4 12.9 20.6 12.7 20.8C12.5 21 12.2 21.1 11.9 21.1C11.6 21.1 11.3 21 11.1 20.8C10.9 20.6 10.7 20.4 10.7 20.1V19.9H13.1V20.1ZM18.2 18.4H5.7C5.5 18.4 5.2 18.3 5 18.2C4.8 18 4.6 17.8 4.5 17.6C4.3 17.4 4.3 17.1 4.3 16.9C4.3 16.6 4.4 16.3 4.6 16.1L5.3 15.2C6.5 13.6 7.1 11.6 7.1 9.6C7.1 8.7 7.3 7.7 7.9 6.9C8.4 6.1 9.1 5.5 10 5.1C10.7 4.9 11.4 4.7 12.1 4.7C12.8 4.7 13.4 4.8 14 5.1C14.6 5.3 15.2 5.7 15.6 6.2C16.1 6.6 16.5 7.2 16.7 7.8C17 8.4 17.1 9 17.1 9.7V9.9C17.1 11.7 17.6 13.5 18.6 15L19.3 16.1C19.5 16.3 19.6 16.6 19.6 16.9C19.6 17.1 19.5 17.3 19.5 17.5C19.4 17.7 19.3 17.8 19.2 18C19 18.1 18.9 18.2 18.7 18.3C18.5 18.4 18.3 18.4 18.2 18.4Z"],
+  mail: ["M20 4H4C3.47 4 2.96 4.21 2.59 4.59C2.21 4.96 2 5.47 2 6V18C2 18.53 2.21 19.04 2.59 19.41C2.96 19.79 3.47 20 4 20H20C20.53 20 21.04 19.79 21.41 19.41C21.79 19.04 22 18.53 22 18V6C22 5.47 21.79 4.96 21.41 4.59C21.04 4.21 20.53 4 20 4ZM20 8L12 13L4 8V6L12 11L20 6V8Z"],
+  help: ["M12 23.5C11.2 23.5 10.43 23.18 9.86 22.61L8.35 21.1C8.32 21.08 8.29 21.05 8.25 21.04C8.21 21.02 8.18 21.02 8.14 21.02H6C5.19 21.02 4.43 20.69 3.86 20.13C3.29 19.56 2.98 18.79 2.98 17.99V15.85C2.98 15.81 2.97 15.77 2.96 15.73C2.94 15.7 2.92 15.66 2.89 15.64L1.38 14.14C0.82 13.57 0.5 12.8 0.5 12C0.5 11.2 0.82 10.43 1.38 9.86L2.89 8.35C2.92 8.32 2.94 8.29 2.96 8.25C2.97 8.22 2.98 8.18 2.98 8.14V6C2.98 5.2 3.3 4.43 3.87 3.86C4.44 3.3 5.2 2.98 6.01 2.98H8.15C8.19 2.98 8.23 2.97 8.26 2.96C8.3 2.94 8.33 2.92 8.36 2.89L9.86 1.39C10.43 0.82 11.2 0.5 12 0.5C12.8 0.5 13.57 0.82 14.14 1.39L15.65 2.89C15.68 2.92 15.71 2.94 15.75 2.96C15.79 2.97 15.82 2.98 15.86 2.98H18C18.81 2.98 19.57 3.3 20.14 3.87C20.71 4.44 21.02 5.21 21.02 6.01V8.15C21.02 8.19 21.03 8.23 21.04 8.26C21.06 8.3 21.08 8.33 21.11 8.36L22.62 9.86C23.18 10.43 23.5 11.2 23.5 12C23.5 12.8 23.18 13.57 22.62 14.14L21.11 15.65C21.08 15.68 21.06 15.71 21.04 15.75C21.03 15.78 21.02 15.82 21.02 15.86V18C21.02 18.4 20.95 18.79 20.79 19.16C20.64 19.53 20.42 19.86 20.14 20.14C19.85 20.42 19.52 20.65 19.15 20.8C18.79 20.95 18.39 21.03 17.99 21.03H15.85C15.81 21.03 15.77 21.04 15.74 21.05C15.7 21.06 15.67 21.09 15.64 21.11L14.14 22.61C13.57 23.18 12.8 23.5 12 23.5V23.5ZM6.01 4.58C5.63 4.59 5.27 4.74 5 5C4.74 5.27 4.58 5.63 4.58 6.01V8.15C4.58 8.4 4.54 8.65 4.44 8.88C4.35 9.11 4.2 9.32 4.03 9.5L2.52 10.99C2.25 11.26 2.1 11.62 2.1 12C2.1 12.38 2.25 12.74 2.52 13L4.03 14.51C4.2 14.69 4.35 14.9 4.44 15.13C4.54 15.36 4.58 15.61 4.58 15.86V18C4.59 18.38 4.74 18.73 5.01 19C5.27 19.26 5.63 19.41 6.01 19.41H8.15C8.4 19.41 8.65 19.46 8.88 19.55C9.11 19.65 9.32 19.79 9.5 19.97L11 21.48C11.27 21.74 11.63 21.89 12.01 21.89C12.39 21.89 12.75 21.74 13.02 21.48L14.53 19.97C14.7 19.79 14.91 19.65 15.14 19.55C15.38 19.46 15.62 19.41 15.87 19.41H18.02C18.39 19.41 18.75 19.26 19.02 18.99C19.29 18.73 19.44 18.37 19.44 17.99V15.85C19.44 15.6 19.49 15.35 19.58 15.12C19.68 14.89 19.82 14.68 20 14.5L21.51 12.99C21.77 12.73 21.92 12.37 21.92 11.99C21.92 11.61 21.77 11.25 21.51 10.98L19.97 9.48C19.8 9.31 19.66 9.1 19.56 8.87C19.46 8.64 19.42 8.39 19.42 8.14V6C19.41 5.62 19.26 5.26 18.99 5C18.73 4.74 18.37 4.59 17.99 4.58H15.85C15.35 4.58 14.86 4.38 14.5 4.03L13.01 2.52C12.74 2.25 12.38 2.1 12 2.1C11.62 2.1 11.26 2.25 10.99 2.52L9.48 4.03C9.31 4.21 9.1 4.35 8.87 4.44C8.63 4.54 8.39 4.59 8.14 4.58H6.01ZM13.13 14.84V13.96C13.13 13.73 13.19 13.5 13.3 13.3C13.42 13.1 13.58 12.94 13.79 12.83C14.33 12.57 14.79 12.17 15.12 11.67C15.45 11.17 15.65 10.59 15.68 9.99C15.71 9.39 15.58 8.8 15.3 8.27C15.02 7.73 14.61 7.29 14.1 6.97C13.58 6.65 13 6.48 12.4 6.47C11.8 6.46 11.21 6.61 10.68 6.9C10.16 7.2 9.73 7.63 9.43 8.15C9.13 8.67 8.97 9.26 8.98 9.86C8.98 10.07 9.07 10.28 9.22 10.43C9.37 10.58 9.57 10.66 9.78 10.66C10 10.66 10.2 10.58 10.35 10.43C10.5 10.28 10.59 10.07 10.59 9.86C10.59 9.6 10.64 9.35 10.75 9.12C10.86 8.89 11.01 8.69 11.21 8.52C11.39 8.34 11.61 8.2 11.86 8.12C12.1 8.03 12.36 8.01 12.62 8.03C12.88 8.06 13.12 8.15 13.34 8.28C13.56 8.42 13.75 8.6 13.89 8.82C14.03 9.03 14.12 9.28 14.16 9.54C14.19 9.79 14.17 10.05 14.09 10.3C14.01 10.54 13.88 10.77 13.7 10.96C13.53 11.15 13.31 11.29 13.07 11.39C12.6 11.63 12.2 11.99 11.92 12.45C11.64 12.9 11.5 13.43 11.51 13.96V14.84C11.51 15.06 11.59 15.26 11.74 15.41C11.89 15.56 12.1 15.65 12.31 15.65C12.52 15.65 12.73 15.56 12.88 15.41C13.03 15.26 13.11 15.06 13.11 14.84H13.13ZM12.33 16.82C12.17 16.82 12.02 16.87 11.88 16.95C11.75 17.04 11.64 17.17 11.58 17.31C11.52 17.46 11.5 17.62 11.53 17.78C11.56 17.94 11.64 18.08 11.75 18.19C11.87 18.31 12.01 18.38 12.17 18.41C12.32 18.44 12.49 18.43 12.63 18.37C12.78 18.3 12.91 18.2 12.99 18.07C13.08 17.93 13.13 17.78 13.12 17.62C13.12 17.41 13.04 17.2 12.89 17.06C12.74 16.91 12.54 16.82 12.33 16.82V16.82Z"],
+  filter: ["M18.4 1.25H5.69C4.9 1.25 4.14 1.57 3.58 2.13C3.02 2.69 2.7 3.45 2.7 4.24V6.68C2.71 7.46 3.01 8.2 3.56 8.76L7.31 12.56C7.88 13.14 8.2 13.92 8.19 14.73V19.97C8.19 20.48 8.33 20.98 8.6 21.42C8.86 21.85 9.25 22.21 9.7 22.44C10.15 22.67 10.66 22.78 11.17 22.74C11.68 22.71 12.17 22.53 12.59 22.24L13.95 21.24C14.3 21 14.58 20.67 14.78 20.29C14.97 19.92 15.07 19.5 15.07 19.07V14.88C15.07 14.45 15.16 14.02 15.33 13.62C15.5 13.22 15.75 12.86 16.07 12.57L20.29 8.81C20.6 8.53 20.85 8.19 21.02 7.81C21.2 7.43 21.29 7.01 21.29 6.59V4.2C21.28 3.43 20.97 2.7 20.43 2.15C19.89 1.6 19.16 1.28 18.4 1.25V1.25ZM4.23 6.68V4.2C4.23 4.01 4.26 3.82 4.34 3.64C4.41 3.46 4.52 3.3 4.66 3.17C4.79 3.03 4.95 2.93 5.13 2.85C5.31 2.78 5.5 2.74 5.69 2.75H10.47L6.25 9.33L4.65 7.71C4.52 7.58 4.41 7.42 4.34 7.24C4.26 7.07 4.23 6.88 4.23 6.68V6.68ZM19.85 6.59C19.85 6.8 19.81 7.01 19.73 7.19C19.65 7.38 19.52 7.55 19.37 7.69L15.14 11.45C14.66 11.88 14.28 12.41 14.01 13C13.75 13.59 13.61 14.23 13.61 14.88V19.09C13.61 19.27 13.56 19.46 13.48 19.62C13.39 19.79 13.27 19.93 13.12 20.04L11.75 21.03C11.56 21.16 11.34 21.23 11.11 21.25C10.88 21.26 10.65 21.21 10.45 21.1C10.24 20.99 10.07 20.83 9.95 20.64C9.83 20.44 9.76 20.22 9.76 19.99V14.73C9.76 13.53 9.29 12.37 8.44 11.51L7.33 10.42L12.25 2.75H18.4C18.59 2.75 18.78 2.78 18.95 2.86C19.13 2.93 19.29 3.04 19.43 3.17C19.56 3.31 19.67 3.47 19.74 3.64C19.81 3.82 19.85 4.01 19.85 4.2V6.59Z"],
+  chevDown: ["M16.05 8.05C16.38 7.72 16.92 7.72 17.25 8.05C17.58 8.38 17.58 8.92 17.25 9.25L11.75 14.75C11.42 15.08 10.88 15.08 10.55 14.75L5.05 9.25C4.72 8.92 4.72 8.38 5.05 8.05C5.38 7.72 5.92 7.72 6.25 8.05L11.15 12.95L16.05 8.05Z"],
+  chevRight: ["M8.05 5.05C8.38 4.72 8.92 4.72 9.25 5.05L14.75 10.55C15.08 10.88 15.08 11.42 14.75 11.75L9.25 17.25C8.92 17.58 8.38 17.58 8.05 17.25C7.72 16.92 7.72 16.38 8.05 16.05L12.95 11.15L8.05 6.25C7.72 5.92 7.72 5.38 8.05 5.05Z"],
+  up: ["EM3.06 16.85C2.58 16.38 2.58 15.62 3.06 15.15L11.35 7.15C11.84 6.68 12.62 6.68 13.11 7.15L20.94 14.71C21.42 15.18 21.42 15.94 20.94 16.4C20.45 16.87 19.66 16.87 19.18 16.4L12.23 9.7L4.82 16.85C4.34 17.32 3.55 17.32 3.06 16.85Z"],
+  left: ["EM16.85 20.84C16.38 21.32 15.62 21.32 15.15 20.84L7.15 12.64C6.68 12.16 6.68 11.38 7.15 10.9L14.71 3.16C15.18 2.68 15.94 2.68 16.4 3.16C16.87 3.64 16.87 4.42 16.4 4.9L9.7 11.77L16.85 19.1C17.32 19.58 17.32 20.36 16.85 20.84Z"],
+  right: ["EM7.15 3.16C7.62 2.68 8.38 2.68 8.85 3.16L16.85 11.36C17.32 11.84 17.32 12.62 16.85 13.1L9.29 20.84C8.82 21.32 8.06 21.32 7.6 20.84C7.13 20.36 7.13 19.58 7.6 19.1L14.3 12.23L7.15 4.9C6.68 4.42 6.68 3.64 7.15 3.16Z"],
+  first: ["M19.87 19.02C19.41 19.02 18.96 18.9 18.56 18.67L15.98 17.17C15.89 17.12 15.81 17.05 15.74 16.96C15.68 16.88 15.63 16.78 15.6 16.68C15.58 16.58 15.57 16.47 15.58 16.37C15.6 16.26 15.63 16.16 15.68 16.07C15.74 15.98 15.81 15.9 15.89 15.83C15.98 15.77 16.07 15.72 16.17 15.69C16.28 15.66 16.38 15.66 16.49 15.67C16.59 15.69 16.69 15.72 16.79 15.77L19.37 17.27C19.52 17.36 19.7 17.4 19.87 17.4C20.05 17.4 20.23 17.36 20.38 17.27C20.53 17.18 20.66 17.05 20.75 16.9C20.84 16.75 20.89 16.57 20.89 16.4V7.62C20.89 7.44 20.84 7.26 20.75 7.11C20.66 6.96 20.53 6.83 20.38 6.74C20.23 6.66 20.05 6.61 19.87 6.61C19.7 6.61 19.52 6.66 19.37 6.74L16.79 8.24C16.69 8.29 16.59 8.33 16.49 8.34C16.38 8.36 16.28 8.35 16.17 8.32C16.07 8.29 15.98 8.25 15.89 8.18C15.81 8.12 15.74 8.04 15.68 7.94C15.63 7.85 15.6 7.75 15.58 7.65C15.57 7.54 15.58 7.43 15.6 7.33C15.63 7.23 15.68 7.13 15.74 7.05C15.81 6.97 15.89 6.89 15.98 6.84L18.56 5.35C18.96 5.12 19.41 4.99 19.87 4.99C20.33 4.99 20.79 5.12 21.19 5.35C21.58 5.58 21.92 5.91 22.15 6.3C22.38 6.7 22.5 7.16 22.5 7.62V16.4C22.5 17.09 22.22 17.76 21.73 18.25C21.24 18.74 20.57 19.02 19.87 19.02V19.02ZM12.49 18.67C12.89 18.44 13.22 18.11 13.45 17.71C13.68 17.31 13.8 16.86 13.8 16.4V7.62C13.8 7.15 13.68 6.7 13.45 6.29C13.22 5.89 12.89 5.56 12.48 5.33C12.08 5.1 11.63 4.98 11.16 4.98C10.7 4.98 10.24 5.11 9.85 5.35L3.08 9.26C2.6 9.54 2.2 9.94 1.92 10.42C1.65 10.91 1.5 11.45 1.5 12.01C1.5 12.56 1.65 13.11 1.92 13.59C2.2 14.07 2.6 14.47 3.08 14.75L9.85 18.67C10.24 18.9 10.7 19.02 11.16 19.02C11.62 19.02 12.07 18.9 12.47 18.67H12.49ZM10.67 6.74C10.83 6.66 11 6.61 11.18 6.61C11.36 6.61 11.53 6.66 11.69 6.74C11.84 6.83 11.97 6.96 12.05 7.11C12.14 7.27 12.18 7.44 12.18 7.62V16.4C12.18 16.57 12.14 16.75 12.05 16.9C11.97 17.05 11.84 17.18 11.69 17.27C11.53 17.36 11.36 17.4 11.18 17.4C11 17.4 10.83 17.36 10.67 17.27L3.89 13.35C3.65 13.21 3.46 13.02 3.32 12.78C3.19 12.55 3.12 12.28 3.12 12.01C3.12 11.73 3.19 11.47 3.32 11.23C3.46 11 3.65 10.8 3.89 10.66L10.67 6.74Z"],
+  last: ["M4.13 19.01C3.43 19 2.76 18.73 2.27 18.24C1.78 17.74 1.5 17.08 1.5 16.38V7.6C1.5 7.14 1.62 6.69 1.85 6.29C2.08 5.89 2.42 5.56 2.81 5.33C3.21 5.1 3.67 4.98 4.13 4.98C4.59 4.98 5.04 5.1 5.44 5.33L8.02 6.83C8.2 6.93 8.33 7.1 8.39 7.3C8.44 7.51 8.42 7.72 8.32 7.9C8.21 8.08 8.04 8.21 7.84 8.27C7.64 8.32 7.43 8.3 7.25 8.2L4.63 6.73C4.48 6.64 4.3 6.6 4.13 6.6C3.95 6.6 3.77 6.64 3.62 6.73C3.47 6.82 3.34 6.94 3.25 7.1C3.16 7.25 3.11 7.42 3.11 7.6V16.38C3.11 16.56 3.16 16.73 3.25 16.89C3.34 17.04 3.47 17.17 3.62 17.25C3.77 17.34 3.95 17.39 4.13 17.39C4.3 17.39 4.48 17.34 4.63 17.25L7.21 15.76C7.4 15.65 7.62 15.62 7.83 15.68C8.03 15.73 8.21 15.87 8.32 16.05C8.42 16.24 8.45 16.46 8.4 16.67C8.34 16.87 8.21 17.05 8.02 17.16L5.44 18.65C5.04 18.88 4.59 19.01 4.13 19.01V19.01ZM14.13 18.65L20.92 14.74C21.4 14.46 21.8 14.06 22.08 13.57C22.35 13.09 22.5 12.55 22.5 11.99C22.5 11.44 22.35 10.89 22.08 10.41C21.8 9.93 21.4 9.53 20.92 9.25L14.15 5.33C13.75 5.1 13.3 4.98 12.84 4.98C12.38 4.98 11.93 5.1 11.53 5.33C11.13 5.56 10.8 5.89 10.57 6.29C10.34 6.69 10.22 7.14 10.22 7.6V16.38C10.21 16.84 10.33 17.3 10.57 17.69C10.8 18.09 11.13 18.42 11.53 18.65C11.93 18.88 12.38 19.01 12.84 19.01C13.3 19.01 13.76 18.88 14.15 18.65H14.13ZM13.33 6.73L20.11 10.65C20.35 10.78 20.54 10.98 20.68 11.22C20.81 11.45 20.88 11.72 20.88 11.99C20.88 12.26 20.81 12.53 20.68 12.77C20.54 13 20.35 13.2 20.11 13.34L13.33 17.25C13.17 17.34 13 17.39 12.82 17.39C12.64 17.39 12.47 17.34 12.31 17.25C12.16 17.17 12.03 17.04 11.94 16.89C11.85 16.73 11.81 16.56 11.81 16.38V7.6C11.81 7.42 11.85 7.25 11.94 7.1C12.03 6.94 12.16 6.82 12.31 6.73C12.47 6.65 12.65 6.61 12.83 6.61C13 6.61 13.17 6.65 13.33 6.73V6.73Z"],
+  refresh: ["M7.22 3.28C8.92 2.37 10.89 2.08 12.79 2.45C14.68 2.83 16.39 3.86 17.61 5.35C18.83 6.85 19.5 8.72 19.5 10.65C19.5 11.12 19.12 11.5 18.65 11.5C18.18 11.5 17.8 11.12 17.8 10.65C17.8 9.11 17.27 7.62 16.3 6.43C15.32 5.24 13.96 4.42 12.45 4.12C10.94 3.82 9.38 4.05 8.02 4.78C6.66 5.5 5.6 6.67 5.01 8.09C4.42 9.51 4.34 11.1 4.79 12.57C5.23 14.04 6.17 15.31 7.45 16.17C8.73 17.03 10.27 17.41 11.8 17.26C13.33 17.11 14.76 16.44 15.85 15.35C16.18 15.02 16.72 15.02 17.05 15.35C17.38 15.68 17.38 16.22 17.05 16.55C15.68 17.92 13.89 18.77 11.96 18.95C10.04 19.14 8.11 18.66 6.51 17.58C4.9 16.51 3.72 14.91 3.16 13.06C2.6 11.21 2.7 9.23 3.44 7.44C4.18 5.66 5.52 4.19 7.22 3.28Z", "M18.65 4.16C18.65 3.69 19.03 3.31 19.5 3.31C19.97 3.31 20.35 3.69 20.35 4.16V11.16C20.35 11.63 19.97 12.01 19.5 12.01H12.5C12.03 12.01 11.65 11.63 11.65 11.16C11.65 10.69 12.03 10.31 12.5 10.31H18.65V4.16Z"],
+  plus: ["M11.1 19V12.9H5C4.5 12.9 4.1 12.5 4.1 12C4.1 11.5 4.5 11.1 5 11.1H11.1V5C11.1 4.5 11.5 4.1 12 4.1C12.5 4.1 12.9 4.5 12.9 5V11.1H19C19.5 11.1 19.9 11.5 19.9 12C19.9 12.5 19.5 12.9 19 12.9H12.9V19C12.9 19.5 12.5 19.9 12 19.9C11.5 19.9 11.1 19.5 11.1 19Z"],
+  calendar: ["M17.8 3V1.4C17.7 1.3 17.7 1.1 17.5 1C17.4 0.9 17.2 0.8 17 0.8C16.9 0.8 16.7 0.9 16.5 1C16.4 1.1 16.3 1.3 16.3 1.4V2.8H12.9V1.4C12.9 1.2 12.8 1.1 12.7 0.9C12.5 0.8 12.3 0.7 12.1 0.7C12 0.7 11.8 0.8 11.6 0.9C11.5 1.1 11.4 1.2 11.4 1.4V2.7H7.6V1.4C7.6 1.3 7.5 1.1 7.4 1C7.2 0.9 7 0.8 6.9 0.8C6.7 0.8 6.5 0.9 6.4 1C6.2 1.1 6.2 1.3 6.1 1.4V3C4.8 3.4 3.6 4.2 2.8 5.3C1.9 6.4 1.5 7.8 1.5 9.2V16.8C1.5 18.5 2.1 20.1 3.4 21.3C4.6 22.5 6.2 23.2 7.9 23.2H16C17.7 23.2 19.3 22.5 20.6 21.3C21.8 20.1 22.4 18.5 22.5 16.8V9.2C22.4 7.8 22 6.4 21.1 5.3C20.3 4.2 19.1 3.4 17.8 3ZM6.1 4.5V5.4C6.2 5.6 6.2 5.7 6.4 5.8C6.5 6 6.7 6 6.9 6C7 6 7.2 6 7.4 5.8C7.5 5.7 7.6 5.6 7.6 5.4V4.2C7.7 4.2 7.8 4.2 7.9 4.2H11.4V5.4C11.4 5.6 11.5 5.8 11.6 5.9C11.8 6 12 6.1 12.1 6.1C12.3 6.1 12.5 6 12.7 5.9C12.8 5.8 12.9 5.6 12.9 5.4V4.2H16C16.1 4.2 16.2 4.2 16.3 4.2V5.3C16.3 5.5 16.4 5.7 16.5 5.8C16.7 5.9 16.9 6 17 6C17.2 6 17.4 5.9 17.5 5.8C17.7 5.7 17.7 5.5 17.8 5.3V4.5C18.6 4.8 19.3 5.4 19.9 6.1C20.4 6.8 20.8 7.6 20.9 8.5H3C3.1 7.6 3.5 6.8 4 6.1C4.6 5.4 5.3 4.8 6.1 4.5ZM16 21.7H7.9C6.6 21.7 5.3 21.2 4.4 20.3C3.4 19.4 2.9 18.1 2.9 16.8V9.9H21V16.7C21 17.4 20.9 18 20.6 18.6C20.4 19.3 20 19.8 19.5 20.3C19.1 20.7 18.5 21.1 17.9 21.4C17.3 21.6 16.6 21.7 16 21.7Z"],
+  close: ["M16.05 5.05C16.38 4.72 16.92 4.72 17.25 5.05C17.58 5.38 17.58 5.92 17.25 6.25L12.35 11.15L17.25 16.05C17.58 16.38 17.58 16.92 17.25 17.25C16.92 17.58 16.38 17.58 16.05 17.25L11.15 12.35L6.25 17.25C5.92 17.58 5.38 17.58 5.05 17.25C4.72 16.92 4.72 16.38 5.05 16.05L9.95 11.15L5.05 6.25C4.72 5.92 4.72 5.38 5.05 5.05C5.38 4.72 5.92 4.72 6.25 5.05L11.15 9.95L16.05 5.05Z"],
+};
+
+function icon(name, size = 18, cls = "") {
+  const paths = ICONS[name] || [];
+  const d = paths
+    .map((p) => (p[0] === "E" ? `<path fill-rule="evenodd" clip-rule="evenodd" d="${p.slice(1)}"/>` : p[0] === "S" ? `<path d="${p.slice(1)}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${p}"/>`))
+    .join("");
+  return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`;
+}
+
+
+</script>
+<script>
+"use strict";
+/* ===== Màn hình Thêm mới tin báo ===== */
+Object.assign(ICONS, {
+  trash: ["M8.28 22.75C7.44 22.74 6.64 22.42 6.03 21.85C5.43 21.27 5.06 20.50 5.00 19.67L4.27 9.23C4.26 9.13 4.27 9.03 4.30 8.93C4.33 8.84 4.38 8.75 4.45 8.68C4.51 8.61 4.59 8.55 4.68 8.50C4.77 8.46 4.87 8.43 4.97 8.43C5.06 8.42 5.16 8.43 5.26 8.46C5.35 8.49 5.44 8.54 5.51 8.61C5.58 8.67 5.65 8.75 5.69 8.84C5.73 8.93 5.76 9.03 5.77 9.13L6.48 19.57C6.51 20.02 6.72 20.45 7.06 20.77C7.40 21.08 7.84 21.25 8.31 21.25L15.86 21.16C16.31 21.15 16.75 20.97 17.08 20.65C17.42 20.34 17.61 19.90 17.64 19.45L18.23 9.13C18.24 8.93 18.33 8.74 18.48 8.61C18.63 8.48 18.83 8.41 19.03 8.42C19.22 8.43 19.41 8.52 19.54 8.67C19.67 8.81 19.74 9.01 19.73 9.21L19.14 19.54C19.08 20.37 18.72 21.16 18.12 21.73C17.51 22.31 16.71 22.64 15.88 22.66L8.33 22.75H8.28ZM14.98 12.85C14.97 12.65 14.89 12.46 14.75 12.32C14.61 12.18 14.42 12.10 14.23 12.1H9.77C9.57 12.1 9.38 12.17 9.23 12.31C9.09 12.46 9.02 12.65 9.02 12.85C9.02 13.04 9.09 13.23 9.23 13.38C9.38 13.52 9.57 13.6 9.77 13.6H14.23C14.33 13.60 14.42 13.58 14.52 13.54C14.61 13.51 14.70 13.45 14.77 13.38C14.84 13.31 14.90 13.23 14.94 13.14C14.98 13.04 15.00 12.95 15.00 12.85H14.98ZM14.20 16.55C14.20 16.35 14.12 16.16 13.98 16.01C13.83 15.87 13.64 15.8 13.45 15.8H10.55C10.35 15.8 10.16 15.87 10.01 16.01C9.87 16.16 9.80 16.35 9.80 16.55C9.80 16.74 9.87 16.93 10.01 17.08C10.16 17.22 10.35 17.3 10.55 17.3H13.45C13.64 17.29 13.83 17.21 13.97 17.07C14.11 16.93 14.19 16.74 14.20 16.55V16.55ZM21.00 6.52C20.97 6.69 20.88 6.86 20.75 6.97C20.61 7.09 20.44 7.16 20.26 7.16H20.15C14.75 6.41 9.27 6.41 3.88 7.16C3.78 7.17 3.67 7.17 3.58 7.15C3.48 7.12 3.39 7.08 3.30 7.02C3.22 6.97 3.15 6.89 3.10 6.81C3.05 6.72 3.01 6.62 3.00 6.53C2.96 6.33 3.01 6.13 3.13 5.97C3.24 5.81 3.42 5.70 3.62 5.67C3.75 5.67 5.13 5.43 7.30 5.26L7.66 3.38C7.77 2.77 8.09 2.23 8.56 1.84C9.03 1.46 9.62 1.24 10.24 1.25H13.77C14.38 1.24 14.98 1.46 15.45 1.85C15.92 2.24 16.24 2.79 16.36 3.40L16.70 5.26C17.89 5.36 19.11 5.48 20.36 5.67C20.45 5.68 20.55 5.71 20.63 5.76C20.72 5.81 20.79 5.88 20.85 5.96C20.91 6.04 20.95 6.13 20.98 6.22C21.00 6.32 21.01 6.42 21.00 6.52V6.52ZM11.56 5.09H15.14L14.88 3.67C14.83 3.41 14.69 3.17 14.49 3.01C14.29 2.84 14.04 2.75 13.78 2.75H10.25C9.98 2.74 9.73 2.84 9.53 3.00C9.32 3.17 9.19 3.40 9.14 3.66L8.87 5.09H11.56Z"],
+  alert: ["M12.00 1C12.70 1 13.50 1.2 14.20 1.6L19.80 4.8C20.50 5.2 21.10 5.8 21.50 6.4C21.90 7.1 22.10 7.9 22.10 8.7V15.2C22.10 16 21.90 16.8 21.50 17.5C21.10 18.1 20.50 18.7 19.80 19.1L14.20 22.3C13.50 22.7 12.70 23 12.00 23C11.20 23 10.40 22.7 9.70 22.3L4.10 19.1C3.40 18.7 2.80 18.1 2.40 17.5C2.00 16.8 1.80 16 1.80 15.2V8.7C1.80 7.9 2.00 7.1 2.40 6.4C2.80 5.8 3.40 5.2 4.10 4.8L9.70 1.6C10.40 1.2 11.20 1 12.00 1ZM12.00 2.5C11.40 2.5 10.90 2.6 10.50 2.9L4.80 6.1C4.40 6.4 4.00 6.8 3.70 7.2C3.50 7.7 3.30 8.2 3.40 8.7V15.2C3.30 15.7 3.50 16.2 3.70 16.7C4.00 17.1 4.40 17.5 4.80 17.8L10.40 21C10.90 21.3 11.40 21.4 11.90 21.4C12.40 21.4 12.90 21.3 13.40 21L19.10 17.8C19.60 17.5 19.90 17.1 20.20 16.7C20.50 16.2 20.60 15.7 20.60 15.2V8.7C20.60 8.2 20.50 7.7 20.20 7.2C19.90 6.8 19.60 6.4 19.10 6.1L13.50 2.9C13.00 2.6 12.50 2.5 12.00 2.5ZM12.00 14.8C12.70 14.8 13.20 15.3 13.20 16C13.20 16.8 12.70 17.3 12.00 17.3C11.20 17.3 10.70 16.8 10.70 16C10.70 15.3 11.20 14.8 12.00 14.8ZM12.00 6.6C12.20 6.6 12.50 6.7 12.70 6.9C12.90 7.1 13.00 7.3 13.00 7.6V12.4C13.00 12.6 12.90 12.9 12.70 13.1C12.50 13.3 12.20 13.4 12.00 13.4C11.70 13.4 11.40 13.3 11.20 13.1C11.00 12.9 10.90 12.6 10.90 12.4V7.6C10.90 7.3 11.00 7.1 11.20 6.9C11.40 6.7 11.70 6.6 12.00 6.6Z"],
+  check: ["EM21.66 5.93C22.11 6.37 22.11 7.1 21.66 7.55L11.14 18.08C10.69 18.53 9.96 18.53 9.51 18.08L2.34 10.9C1.89 10.45 1.89 9.72 2.34 9.28C2.78 8.83 3.51 8.83 3.96 9.28L10.33 15.64L20.04 5.93C20.49 5.48 21.22 5.48 21.66 5.93Z"], /* UI KIT › check (2:384) */
+  clock: ["EM12 1.9C17.58 1.9 22.1 6.42 22.1 12C22.1 17.58 17.58 22.1 12 22.1C6.42 22.1 1.9 17.58 1.9 12C1.9 6.42 6.42 1.9 12 1.9ZM12 3.7C7.42 3.7 3.7 7.42 3.7 12C3.7 16.58 7.42 20.3 12 20.3C16.58 20.3 20.3 16.58 20.3 12C20.3 7.42 16.58 3.7 12 3.7Z", "M11.1 7C11.1 6.5 11.5 6.1 12 6.1C12.5 6.1 12.9 6.5 12.9 7V11.5L15.95 13.33C16.38 13.59 16.52 14.14 16.26 14.57C16 15 15.45 15.14 15.02 14.88L11.54 12.79C11.26 12.62 11.1 12.33 11.1 12V7Z"],
+});
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const fmtVN = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+const TODAY_ISO = "2026-11-17"; /* "hôm nay" của bản demo – trùng với trang danh sách */
+const NOW_TIME = "11:02";
+
+/* ================= Danh mục ================= */
+const OPTIONS = {
+  nguon: ["Tố giác của cá nhân", "Tin báo của cơ quan, tổ chức", "Tin báo trên phương tiện thông tin đại chúng", "Người phạm tội ra tự thú", "Người phạm tội ra đầu thú", "Tin An ninh trật tự"],
+  hinhThuc: ["Trực tiếp", "Điện thoại", "Phương tiện thông tin đại chúng; hòm thư điện tử; báo nói; báo hình; mạng xã hội; ...", "Bưu chính", "Hình thức khác"],
+  hinhThucXuLy: ["Bắt quả tang", "Giữ khẩn cấp", "Phân công giải quyết nguồn tin tội phạm", "Khởi tố", "Bắt người đang bị truy nã"],
+  canBo: ["Nguyễn Văn Minh (123-456)", "Trần Hoài An (123-457)", "Lê Thu Hà (123-458)", "Phạm Đức Minh (123-459)", "Trần Thanh Tâm (123-460)"],
+  mucDo: ["Ít nghiêm trọng", "Nghiêm trọng", "Rất nghiêm trọng", "Đặc biệt nghiêm trọng"],
+  coKhong: ["Không", "Có"],
+  quocGia: ["Việt Nam", "Lào", "Campuchia", "Trung Quốc", "Thái Lan", "Khác"],
+  tinh: ["Hà Nội", "TP. Hồ Chí Minh", "Đà Nẵng", "Hải Phòng", "Cần Thơ"],
+};
+/* Tội danh BLHS 2015: [điều, tên tội, hành vi (dùng cho cột Hành vi ở danh sách), số khoản] */
+const TOI_DANH = [
+  [134, "Tội cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác", "Cố ý gây thương tích", 6],
+  [168, "Tội cướp tài sản", "Cướp tài sản", 4],
+  [171, "Tội cướp giật tài sản", "Cướp giật tài sản", 4],
+  [173, "Tội trộm cắp tài sản", "Trộm cắp tài sản", 4],
+  [174, "Tội lừa đảo chiếm đoạt tài sản", "Lừa đảo chiếm đoạt tài sản", 4],
+  [178, "Tội hủy hoại hoặc cố ý làm hư hỏng tài sản", "Hủy hoại tài sản", 4],
+  [249, "Tội tàng trữ trái phép chất ma túy", "Ma túy", 4],
+  [251, "Tội mua bán trái phép chất ma túy", "Ma túy", 4],
+  [313, "Tội vi phạm quy định về phòng cháy, chữa cháy", "Phòng cháy chữa cháy", 4],
+  [318, "Tội gây rối trật tự công cộng", "Gây rối trật tự công cộng", 2],
+  [321, "Tội đánh bạc", "Đánh bạc", 3],
+];
+OPTIONS.toiDanh = TOI_DANH.map((t) => `Điều ${t[0]}. ${t[1]}`);
+/* Mức độ gợi ý theo khoản (người dùng vẫn sửa được) */
+const MUCDO_KHOAN = ["Ít nghiêm trọng", "Nghiêm trọng", "Rất nghiêm trọng", "Đặc biệt nghiêm trọng"];
+/* Đơn vị hành chính: sau sáp nhập (2 cấp) và trước sáp nhập (kèm quận/huyện) */
+const XA_MOI = {
+  "Hà Nội": ["Phường Hoàn Kiếm", "Phường Cửa Nam", "Phường Ba Đình", "Phường Đống Đa", "Phường Hai Bà Trưng", "Phường Tây Hồ", "Phường Cầu Giấy", "Phường Thanh Xuân", "Phường Hoàng Mai", "Phường Long Biên"],
+  "TP. Hồ Chí Minh": ["Phường Sài Gòn", "Phường Bến Thành", "Phường Tân Định", "Phường Chợ Lớn", "Phường Thủ Đức", "Phường Gia Định"],
+  "Đà Nẵng": ["Phường Hải Châu", "Phường Thanh Khê", "Phường Sơn Trà", "Phường Ngũ Hành Sơn", "Phường Cẩm Lệ"],
+  "Hải Phòng": ["Phường Hồng Bàng", "Phường Lê Chân", "Phường Ngô Quyền", "Phường Kiến An"],
+  "Cần Thơ": ["Phường Ninh Kiều", "Phường Cái Khế", "Phường Bình Thủy", "Phường Cái Răng"],
+};
+const XA_CU = {
+  "Hà Nội": ["Phường Hàng Bạc, Quận Hoàn Kiếm", "Phường Hàng Trống, Quận Hoàn Kiếm", "Phường Điện Biên, Quận Ba Đình", "Phường Văn Miếu, Quận Đống Đa", "Phường Dịch Vọng, Quận Cầu Giấy"],
+  "TP. Hồ Chí Minh": ["Phường Bến Nghé, Quận 1", "Phường Đa Kao, Quận 1", "Phường 5, Quận 3", "Phường 11, Quận 5"],
+  "Đà Nẵng": ["Phường Thạch Thang, Quận Hải Châu", "Phường An Hải Bắc, Quận Sơn Trà"],
+  "Hải Phòng": ["Phường Hoàng Văn Thụ, Quận Hồng Bàng", "Phường An Biên, Quận Lê Chân"],
+  "Cần Thơ": ["Phường Tân An, Quận Ninh Kiều", "Phường An Hòa, Quận Ninh Kiều"],
+};
+
+/* ================= Icons ================= */
+function hydrateIcons(root = document) {
+  root.querySelectorAll("[data-icon]").forEach((el) => {
+    const w = document.createElement("span");
+    w.innerHTML = icon(el.dataset.icon, +(el.dataset.size || 18), el.className);
+    el.replaceWith(w.firstElementChild);
+  });
+}
+
+/* ================= Sidebar (giống trang danh sách) ================= */
+const sidebar = $("#sidebar"), flyout = $("#flyout");
+const MENU = [
+  { title: "Tổng quan", items: [{ label: "Bảng theo dõi công việc", icon: "dashboard", href: "bang-theo-doi-cong-viec.html", page: "dashboard" }] },
+  { title: "Văn bản", items: [{ label: "Quản lý văn bản", icon: "doc", pill: 4 }] },
+  { title: "Vụ việc", items: [
+    { label: "Quản lý vụ việc của CAX", icon: "building", children: [{ label: "Quản lý tin báo", href: "tin-bao-gop.html", page: "tinbao" }, { label: "Tin báo tố giác chuyển" }, { label: "Sổ tin báo" }, { label: "Phân công xử lý" }] },
+    { label: "Quản lý vụ việc CQĐT", icon: "document" } ] },
+  { title: "Vụ án", items: [{ label: "Quản lý vụ án", icon: "cube" }] },
+  { title: "Khiếu nại, tố cáo", items: [{ label: "Quản lý khiếu nại, tố cáo", icon: "scan" }] },
+  { title: "Báo cáo đề xuất & ký số", items: [{ label: "Quản lý tờ trình", icon: "layers" }, { label: "Quản lý cấp số", icon: "data" }] },
+  { title: "Hệ thống", items: [{ label: "Chọn phân hệ", icon: "switch" }, { label: "Cấu hình giao diện", icon: "grid" }] },
+];
+const PAGE = document.body.dataset.page;
+MENU.forEach((g) => g.items.forEach((it) => { it.active = it.page === PAGE; (it.children || []).forEach((c) => (c.active = c.page === PAGE)); }));
+function renderMenu(filter = "") {
+  const q = norm(filter.trim());
+  const itemHtml = (it, gi, ii, child) => {
+    const lead = it.icon ? icon(it.icon, 17) : child && it.active ? `<span class="dot live"></span>` : "";
+    const right = it.pill ? `<span class="sb-pill">${it.pill}</span>` : "";
+    return `<a href="${it.href || "#"}" class="sb-item${it.active ? " active" : ""}${(it.children || []).some((c) => c.active) ? " parent-active" : ""}" data-label="${esc(it.label)}"${child ? "" : ` data-gi="${gi}" data-ii="${ii}"`}>${lead}<span class="lbl">${esc(it.label)}</span>${right}</a>`;
+  };
+  const html = MENU.map((g, gi) => {
+    const match = (it) => !q || norm(it.label).includes(q) || norm(g.title).includes(q) || (it.children || []).some((c) => norm(c.label).includes(q));
+    const items = g.items.filter(match);
+    if (!items.length) return "";
+    const open = !(g.closed && !q);
+    return `<div class="sb-sec${open ? "" : " closed"}" data-g="${gi}">
+      <button class="sb-sec-head" aria-expanded="${open}"><span class="label">${esc(g.title)}</span>${icon("chevDown", 14)}</button>
+      <div class="sb-items">${items.map((it) => itemHtml(it, gi, g.items.indexOf(it)) + (it.children ? `<div class="sb-tree">${it.children.map((c) => itemHtml(c, gi, 0, true)).join("")}</div>` : "")).join("")}</div></div>`;
+  }).join("");
+  $("#sbNav").innerHTML = html || `<div class="sb-empty">Không tìm thấy chức năng phù hợp.</div>`;
+}
+function setCollapsed(c) {
+  hideFly(0);
+  sidebar.classList.toggle("collapsed", c);
+  const t = $("#sbToggle"); t.setAttribute("aria-label", c ? "Mở rộng menu" : "Thu gọn menu"); t.setAttribute("aria-expanded", String(!c));
+  try { localStorage.setItem("sb-collapsed", c ? "1" : "0"); } catch (e) {}
+}
+$("#sbToggle").innerHTML = icon("left", 14);
+$("#sbSearchBtn").innerHTML = icon("search", 17);
+$("#burger").innerHTML = icon("grid", 20);
+$("#sbToggle").addEventListener("click", () => setCollapsed(!sidebar.classList.contains("collapsed")));
+$("#sbSearchBtn").addEventListener("click", () => { setCollapsed(false); setTimeout(() => $("#menuSearch").focus(), 260); });
+$("#menuSearch").addEventListener("input", (e) => renderMenu(e.target.value));
+$("#burger").addEventListener("click", (e) => { e.stopPropagation(); sidebar.classList.toggle("mobile-open"); });
+document.addEventListener("click", (e) => { if (window.innerWidth <= 900 && sidebar.classList.contains("mobile-open") && !sidebar.contains(e.target)) sidebar.classList.remove("mobile-open"); });
+$("#sbNav").addEventListener("click", (e) => {
+  const head = e.target.closest(".sb-sec-head");
+  if (head) { const s = head.parentElement, gi = +s.dataset.g; MENU[gi].closed = !MENU[gi].closed; s.classList.toggle("closed", MENU[gi].closed); head.setAttribute("aria-expanded", String(!MENU[gi].closed)); return; }
+  const item = e.target.closest(".sb-item"); if (!item) return;
+  e.preventDefault();
+  if (item.dataset.gi && sidebar.classList.contains("collapsed") && MENU[item.dataset.gi].items[item.dataset.ii].children) { showFly(item); return; }
+  openMenuItem(item);
+});
+function openMenuItem(item) {
+  const href = item.getAttribute("href");
+  if (href && href !== "#") { leave(href); return; }
+  toast("info", `Màn hình “${item.dataset.label}” chưa có trong bản demo.`);
+}
+let flyFor = null, flyTimer = 0;
+function showFly(item) {
+  clearTimeout(flyTimer);
+  if (flyFor && flyFor !== item) flyFor.classList.remove("hover");
+  flyFor = item; item.classList.add("hover");
+  const it = item.dataset.gi ? MENU[item.dataset.gi].items[item.dataset.ii] : { label: item.dataset.label };
+  const r = item.getBoundingClientRect();
+  if (it.children) {
+    flyout.className = "flyout menu";
+    flyout.innerHTML = `<div class="fly-head">${esc(it.label)}</div><div class="fly-list">${it.children.map((c) =>
+      `<a href="${c.href || "#"}" class="fly-item${c.active ? " active" : ""}" data-label="${esc(c.label)}"><span class="fdot"></span><span class="lbl">${esc(c.label)}</span></a>`).join("")}</div>`;
+    flyout.style.left = r.right + 12 + "px"; flyout.style.top = "0px";
+    const h = flyout.offsetHeight;
+    flyout.style.top = Math.max(8, Math.min(r.top - 12, window.innerHeight - h - 8)) + "px";
+  } else {
+    flyout.className = "flyout tip"; flyout.textContent = it.label;
+    flyout.style.left = r.right + 12 + "px"; flyout.style.top = r.top + r.height / 2 + "px";
+  }
+  requestAnimationFrame(() => flyout.classList.add("show"));
+}
+function hideFly(delay = 140) {
+  clearTimeout(flyTimer);
+  flyTimer = setTimeout(() => { flyout.classList.remove("show"); if (flyFor) flyFor.classList.remove("hover"); flyFor = null; }, delay);
+}
+$("#sbNav").addEventListener("mouseover", (e) => {
+  const item = e.target.closest(".sb-item");
+  if (!item || !sidebar.classList.contains("collapsed")) return;
+  if (item === flyFor) { clearTimeout(flyTimer); return; }
+  showFly(item);
+});
+$("#sbNav").addEventListener("mouseout", (e) => { if (flyFor && !flyFor.contains(e.relatedTarget)) hideFly(); });
+$("#sbSearchBtn").addEventListener("mouseenter", (e) => { if (sidebar.classList.contains("collapsed")) showFly(e.currentTarget); });
+$("#sbSearchBtn").addEventListener("mouseleave", () => hideFly());
+flyout.addEventListener("mouseenter", () => clearTimeout(flyTimer));
+flyout.addEventListener("mouseleave", () => hideFly());
+flyout.addEventListener("click", (e) => { const a = e.target.closest(".fly-item"); if (!a) return; e.preventDefault(); hideFly(0); openMenuItem(a); });
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setCollapsed(false); $("#menuSearch").focus(); } });
+
+/* ================= Toast ================= */
+function toast(type, msg) {
+  const el = document.createElement("div");
+  el.className = `toast ${type}`; el.setAttribute("role", type === "err" ? "alert" : "status");
+  el.innerHTML = `<span class="mk">${type === "err" ? "!" : type === "ok" ? "✓" : "i"}</span><span class="msg">${esc(msg)}</span><button class="x" aria-label="Đóng">${icon("close", 16)}</button>`;
+  el.querySelector(".x").onclick = () => el.remove();
+  $("#toasts").appendChild(el); setTimeout(() => el.remove(), 3500);
+}
+$$("[data-toast]").forEach((b) => b.addEventListener("click", () => toast("info", b.dataset.toast)));
+
+/* ================= Ô nhập nhãn nổi ================= */
+function fillSelect(s, list, keep) {
+  const v = keep ? s.value : "";
+  s.innerHTML = `<option value="">${esc(s.dataset.ph || "Chọn")}</option>` + list.map((o) => `<option>${esc(o)}</option>`).join("");
+  if (keep && list.includes(v)) s.value = v;
+  syncFF(s);
+}
+function syncFF(el) {
+  const ff = el.closest(".ff"); if (!ff) return;
+  ff.classList.toggle("filled", !!el.value);
+  if (el.tagName === "SELECT") el.classList.toggle("is-empty", !el.value); /* placeholder màu neutral/500 */
+}
+function setVal(el, v) {
+  if (el.dataset.type && v) el.type = el.dataset.type;
+  el.value = v;
+  if (el.dataset.type && !v && document.activeElement !== el) el.type = "text";
+  syncFF(el);
+}
+document.addEventListener("input", (e) => { if (e.target.matches(".ff .control")) { syncFF(e.target); clearInvalid(e.target); } });
+document.addEventListener("change", (e) => { if (e.target.matches(".ff .control")) { syncFF(e.target); clearInvalid(e.target); } });
+/* Ô ngày/giờ: hiện nhãn khi trống, chuyển sang bộ chọn khi focus */
+document.addEventListener("focusin", (e) => { const el = e.target; if (el.dataset && el.dataset.type && el.type === "text") { el.type = el.dataset.type; try { el.showPicker(); } catch (err) {} } });
+document.addEventListener("focusout", (e) => { const el = e.target; if (el.dataset && el.dataset.type && !el.value) el.type = "text"; });
+/* Bấm icon lịch/đồng hồ cũng mở bộ chọn */
+document.addEventListener("click", (e) => { const ic = e.target.closest(".ff-ic > .ic"); if (ic) { const inp = ic.parentElement.querySelector("input"); if (!inp.disabled) inp.focus(); } });
+function clearInvalid(el) { const ff = el.closest(".ff"); if (ff && el.value) ff.classList.remove("invalid"); }
+
+/* ================= Thông tin tiếp nhận ================= */
+const form = $("#tmForm");
+$$("select[data-options]").forEach((s) => fillSelect(s, OPTIONS[s.dataset.options]));
+/* Số CV đến: chỉ nhập khi nguồn tin là tin báo của cơ quan, tổ chức */
+$("#f_nguon").addEventListener("change", (e) => {
+  const on = e.target.value === "Tin báo của cơ quan, tổ chức", cv = $("#f_soCV");
+  cv.disabled = !on; if (!on) setVal(cv, "");
+});
+
+/* ================= Danh sách con: helpers ================= */
+const store = { ppl: [], toi: [], dd: [], tl: [] };
+let dirty = false;
+/* setTimeout: chờ các xử lý khác (bỏ trạng thái lỗi) chạy xong rồi mới cập nhật menu */
+form.addEventListener("input", () => { dirty = true; setTimeout(updateNav); });
+form.addEventListener("change", () => { dirty = true; setTimeout(updateNav); });
+
+/* ================= Tab mục: form dài, bấm tab → cuộn tới mục; cuộn tay → tab tự sáng (scroll-spy) ================= */
+const SECS = $$(".tm-panes > .tm-sec");
+const PANES = $(".tm-panes");
+const navList = $("#tmNav");
+let cur = 0, spyLock = 0;
+const filled = (sec) => $$("[data-required]", sec).every((el) => el.value.trim());
+const secTitle = (s) => s.querySelector(".tm-sec-title").textContent.replace(/^\d+\.\s*/, "").replace(/\*$/, "").trim();
+/* Điều kiện "đã đủ" của từng mục (theo thứ tự card) */
+const DONE = [
+  (s) => filled(s),
+  () => gridOk("ppl"),
+  () => $("#ckChuaRo").checked || gridOk("toi"),
+  () => gridOk("dd"),
+  (s) => filled(s),
+  () => gridOk("tl"),
+  (s) => filled(s),
+];
+const REQ = SECS.map((s) => !!s.querySelector(".tm-sec-title .req, [data-required]"));
+SECS.forEach((s, i) => {
+  const full = secTitle(s);
+  navList.insertAdjacentHTML("beforeend", `<li><button type="button" class="tm-nav-item" data-i="${i}" aria-controls="${s.querySelector(".tm-sec-title").id}" title="${esc(full)}">
+    <span class="tm-nav-no">${i + 1}</span><span class="tm-nav-lbl">${esc(s.dataset.tab || full)}${REQ[i] ? '<span class="req">*</span>' : ""}</span><span class="tm-nav-cnt"></span></button></li>`);
+});
+const secTop = (s) => s.offsetTop - PANES.firstElementChild.offsetTop;
+function setTab(i) {
+  cur = i;
+  $$(".tm-nav-item", navList).forEach((b, j) => { b.classList.toggle("on", j === i); if (j === i) b.setAttribute("aria-current", "location"); else b.removeAttribute("aria-current"); });
+  const b = navList.children[i].firstElementChild, n = navList;
+  if (b.offsetLeft < n.scrollLeft || b.offsetLeft + b.offsetWidth > n.scrollLeft + n.clientWidth) n.scrollTo({ left: b.offsetLeft - 24, behavior: "smooth" });
+}
+/* Bấm tab → cuộn mục đó lên đầu vùng nội dung */
+function goSec(i, smooth = true) {
+  if (i < 0 || i >= SECS.length) return;
+  setTab(i);
+  /* Khoá scroll-spy trong lúc đang cuộn tới mục (mở khoá khi cuộn xong) để tab không nhảy qua các mục ở giữa */
+  clearTimeout(spyLock); spyLock = setTimeout(() => (spyLock = 0), smooth ? 1500 : 50);
+  PANES.scrollTo({ top: secTop(SECS[i]), behavior: smooth ? "smooth" : "auto" });
+}
+/* Cuộn tay → sáng tab của mục đang ở đầu vùng nhìn; cuộn chạm đáy → mục cuối */
+function spy() {
+  if (spyLock) return;
+  const top = PANES.scrollTop + 80;
+  let i = 0;
+  SECS.forEach((s, j) => { if (secTop(s) <= top) i = j; });
+  if (PANES.scrollTop > 0 && PANES.scrollTop + PANES.clientHeight >= PANES.scrollHeight - 4) i = SECS.length - 1;
+  if (i !== cur) setTab(i);
+}
+PANES.addEventListener("scroll", () => requestAnimationFrame(spy), { passive: true });
+PANES.addEventListener("scrollend", () => { if (spyLock) { clearTimeout(spyLock); spyLock = 0; } });
+function updateNav() {
+  SECS.forEach((s, i) => {
+    const b = navList.children[i].firstElementChild;
+    const errs = $$(".ff.invalid, .tm-itable .invalid", s).length + (s.classList.contains("invalid") ? 1 : 0);
+    const done = !errs && DONE[i](s);
+    b.classList.toggle("err", errs > 0); b.classList.toggle("done", done);
+    b.querySelector(".tm-nav-no").innerHTML = errs ? "!" : done ? icon("check", 14) : String(i + 1);
+    const n = [0, store.ppl.length, store.toi.length, store.dd.length, 0, store.tl.length, 0][i];
+    b.querySelector(".tm-nav-cnt").textContent = n || "";
+    b.title = secTitle(s) + (errs ? ` — còn ${errs} mục chưa nhập` : n ? ` — ${n} bản ghi` : "");
+  });
+}
+navList.addEventListener("click", (e) => { const b = e.target.closest(".tm-nav-item"); if (b) goSec(+b.dataset.i); });
+/* Phím mũi tên trái/phải để chuyển tab */
+navList.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  e.preventDefault(); goSec(cur + (e.key === "ArrowRight" ? 1 : -1)); navList.children[cur].firstElementChild.focus();
+});
+
+/* ================= Bảng nhập trực tiếp (Cá nhân/Tổ chức · Tội danh · Địa điểm · Tài liệu) =================
+   Bấm "Thêm mới" → thêm 1 dòng trống, nhập ngay trên bảng. Cột: chọn dòng · # · các ô nhập · xóa. */
+const ROLE = {
+  person: ["Người tố giác", "Người báo tin", "Người bị tố giác", "Bị hại", "Người làm chứng", "Người liên quan"],
+  org: ["Cơ quan, tổ chức tố giác", "Cơ quan, tổ chức báo tin", "Cơ quan, tổ chức bị tố giác", "Cơ quan, tổ chức bị hại", "Cơ quan, tổ chức liên quan"],
+  refuse: ["Cá nhân", "Cơ quan, tổ chức"],
+};
+const TYPE_LBL = { person: "Đối tượng/ Người liên quan", org: "Cơ quan, tổ chức", refuse: "Từ chối cung cấp thông tin" };
+const toiInfo = (v) => TOI_DANH[OPTIONS.toiDanh.indexOf(v)];
+const KHOAN = (v) => { const t = toiInfo(v); return t ? Array.from({ length: t[3] }, (_, i) => `Khoản ${i + 1}`) : []; };
+const GRID = {
+  ppl: {
+    /* Mục 2 chỉ hiển thị (nhập qua popup) – cols ở đây chỉ dùng để kiểm tra bắt buộc khi Lưu; bảng hiển thị xem PPL_VIEW */
+    err: "Vui lòng thêm ít nhất một cá nhân hoặc tổ chức báo tin",
+    cols: [
+      { k: "vaiTro", l: "Tư cách", req: true },
+      { k: "ten", l: "Họ tên/ Tên cơ quan, tổ chức", req: (r) => r.type !== "refuse" },
+    ],
+  },
+  toi: {
+    minW: 760, err: "Vui lòng thêm ít nhất một tội danh, hoặc chọn “Chưa rõ hành vi”",
+    cols: [
+      { k: "toi", l: "Tội danh (BLHS 2015)", t: "select", req: true, opts: () => OPTIONS.toiDanh, ph: "Chọn tội danh", onChange: (r) => { r.khoan = ""; r.mucDo = ""; } },
+      { k: "khoan", l: "Khoản", t: "select", w: 130, opts: (r) => KHOAN(r.toi), ph: "Chọn khoản", dis: (r) => !r.toi,
+        onChange: (r) => { const k = parseInt(String(r.khoan).replace(/\D/g, ""), 10); r.mucDo = k ? MUCDO_KHOAN[Math.min(k, 4) - 1] : ""; } },
+      { k: "mucDo", l: "Mức độ", t: "select", w: 190, opts: () => OPTIONS.mucDo, ph: "Chọn mức độ" },
+      { k: "chinh", l: "Hành vi chính", t: "radio", w: 116 },
+    ],
+  },
+  /* Mục 4: dòng được kiểm tra ngay khi bấm "Thêm" ở vùng nhập → bảng chỉ xem (xem ddHtml), không có ô bắt buộc trong bảng */
+  dd: { cols: [] },
+  tl: {
+    minW: 720,
+    cols: [
+      { k: "file", l: "Tệp tài liệu", t: "file", req: true, w: 360 },
+      { k: "noiDung", l: "Nội dung tài liệu", t: "text", ph: "Nhập nội dung tài liệu" },
+    ],
+  },
+};
+const fv = (f, r) => (typeof f === "function" ? f(r) : f);
+const isReq = (c, r) => (typeof c.req === "function" ? c.req(r) : !!c.req);
+const cellEmpty = (c, r) => (c.t === "file" ? !r.file : !String(r[c.k] || "").trim());
+const fmtSize = (b) => (b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(0) + " KB" : (b / 1048576).toFixed(1).replace(".", ",") + " MB");
+const gridOk = (t) => store[t].length > 0 && store[t].every((r) => GRID[t].cols.every((c) => !isReq(c, r) || !cellEmpty(c, r)));
+
+function cellHtml(t, c, r, i) {
+  const dis = c.dis && c.dis(r) ? " disabled" : "";
+  const bad = r._bad && r._bad.has(c.k) ? " invalid" : "";
+  const a = `data-tbl="${t}" data-i="${i}" data-k="${c.k}" aria-label="${esc(fv(c.l, r))} – dòng ${i + 1}"`;
+  if (c.t === "radio") return `<input type="radio" class="tm-radio" name="main-${t}" ${a} ${r.chinh ? "checked" : ""} />`;
+  if (c.t === "select") {
+    const o = c.opts(r);
+    return `<select class="control${r[c.k] ? "" : " is-empty"}${bad}" ${a}${dis}><option value="">${esc(fv(c.ph, r))}</option>${o.map((x) => `<option${x === r[c.k] ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
+  }
+  if (c.t === "file") {
+    return `<div class="tm-filecell${bad}">${r.file
+      ? `<span class="tm-file">${icon("document", 16)}<span class="tm-file-name" title="${esc(r.file.name)}">${esc(r.file.name)}</span><span class="tm-sub">${fmtSize(r.file.size)}</span></span>`
+      : `<span class="tm-file-ph">Chưa chọn tệp</span>`}<button type="button" class="btn btn-k-neutral btn-xs" data-pick="${i}" aria-label="Chọn tệp – dòng ${i + 1}">${r.file ? "Đổi tệp" : "Chọn tệp"}</button></div>`;
+  }
+  return `<input class="control${bad}" ${a} value="${esc(r[c.k] || "")}" placeholder="${esc(fv(c.ph, r))}"${c.mode ? ` inputmode="${c.mode}"` : ""}${dis} />`;
+}
+/* ---- Mục 2: danh sách cá nhân/ tổ chức báo tin – mỗi loại một bảng, chỉ xem; xem/sửa chi tiết qua popup ---- */
+const fmtD = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v.split("-").reverse().join("/") : v || "");
+const cellTxt = (v) => (String(v || "").trim() ? esc(v) : '<span class="pl-na">—</span>');
+const plBtns = (r, i) => `<div class="pl-acts">${r.type === "refuse" ? ""
+  : `<button type="button" class="del-btn ed-btn" data-${r.type === "org" ? "o" : "p"}edit="${i}" aria-label="Xem chi tiết “${esc(r.ten)}”" title="Xem chi tiết">${icon("eye", 18)}</button>`}`
+  + `<button type="button" class="del-btn pl-del" data-del="ppl" data-i="${i}" aria-label="Xóa ${r.ten ? "“" + esc(r.ten) + "”" : "dòng " + (i + 1)}" title="Xóa">${icon("trash", 16)}</button></div>`;
+const PPL_VIEW = [
+  { type: "person", title: "Đối tượng/ Người liên quan", minW: 900,
+    cols: [["Họ và tên"], ["Ngày sinh", 120], ["Giới tính", 100], ["CCCD/CMT", 150], ["Phân loại", 180], ["Đầu vụ", 80, "c c-ck"]],
+    cells: (r, i, d) => [`<span class="pl-name">${cellTxt(r.ten)}</span>`, cellTxt(fmtD(d.ngaySinh)), cellTxt(d.gioiTinh), cellTxt(d.cccd || r.giayTo), cellTxt(r.vaiTro),
+      `<input type="checkbox" class="tm-ck" data-dauvu="${i}"${r.dauVu ? " checked" : ""} aria-label="Đầu vụ – ${esc(r.ten)}" />`] },
+  { type: "org", title: "Cơ quan, tổ chức", minW: 760,
+    cols: [["Tên cơ quan"], ["QĐ thành lập/ ĐKKD", 200], ["Địa chỉ"]],
+    cells: (r, i, d) => [`<span class="pl-name">${cellTxt(r.ten)}</span>`,
+      cellTxt(d.soQD || d.soGCN || r.giayTo),
+      cellTxt(r.diaChi)] },
+];
+function pplListHtml(rows) {
+  return PPL_VIEW.map((v) => {
+    const list = rows.map((r, i) => [r, i]).filter(([r]) => r.type === v.type);
+    if (!list.length) return "";
+    const head = `<tr><th class="c-no">STT</th>${v.cols.map(([l, w, c]) => `<th${w ? ` style="width:${w}px"` : ""}${c ? ` class="${c}"` : ""}>${esc(l)}</th>`).join("")}<th class="c-act">Thao tác</th></tr>`;
+    const body = list.map(([r, i], n) => `<tr><td class="c-no">${n + 1}</td>${v.cells(r, i, r.detail || {}).map((h, k) => `<td${v.cols[k][2] ? ` class="${v.cols[k][2]}"` : ""}>${h}</td>`).join("")}<td class="c-act">${plBtns(r, i)}</td></tr>`).join("");
+    return `<div class="pl-grp"><div class="pl-grp-t">${esc(v.title)}<span class="pl-cnt">${list.length}</span></div>`
+      + `<div class="pl-blk pl-scroll" role="region" aria-label="${esc(v.title)}"><table style="min-width:${v.minW}px"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
+  }).join("")
+  /* Từ chối cung cấp thông tin: không lập bảng, chỉ hiện lý do từ chối */
+  + rows.map((r, i) => (r.type !== "refuse" ? "" : `<div class="pl-rf"><span class="tm-badge t-refuse">Từ chối cung cấp thông tin${r.vaiTro ? ` – ${esc(r.vaiTro)}` : ""}</span><div class="pl-rf-t"><b>Lý do từ chối:</b> ${esc(r.diaChi)}</div>`
+      + `<div class="pl-acts"><button type="button" class="del-btn pl-del" data-del="ppl" data-i="${i}" aria-label="Xóa lý do từ chối" title="Xóa">${icon("trash", 16)}</button></div></div>`)).join("");
+}
+/* ---- Mục 4: bảng thời gian, địa điểm xảy ra – chỉ xem; nhập/sửa ở vùng nhập phía trên ---- */
+let ddEdit = null;   /* chỉ số dòng đang sửa ở vùng nhập; null = đang thêm mới */
+const ddTime = (r) => {
+  if (r.chuaXd) return "Chưa xác định";
+  const one = (g, d) => [g, fmtD(d)].filter(Boolean).join(" ");
+  return r.khoang ? `${one(r.gio, r.ngay)} – ${one(r.gioDen, r.ngayDen)}` : one(r.gio, r.ngay);
+};
+const ddPlace = (r) => [r.khongDC ? "" : r.chiTiet, r.xa, r.tinh, r.qg].filter(Boolean).join(", ");
+function ddHtml() {
+  const head = `<tr><th class="c-no">STT</th><th style="width:220px">Thời gian xảy ra</th><th>Địa điểm xảy ra</th><th style="width:190px">Mã định danh địa chỉ</th><th class="c" style="width:120px">Địa điểm chính</th><th class="c-act">Thao tác</th></tr>`;
+  const body = store.dd.length ? store.dd.map((r, i) => {
+    const note = [r.khongDC && "Không xác định địa chỉ cụ thể", r.dcCu && "Địa chỉ trước khi sáp nhập"].filter(Boolean).join(" · ");
+    return `<tr${i === ddEdit ? ' class="sel"' : ""}><td class="c-no">${i + 1}</td><td>${cellTxt(ddTime(r))}</td>`
+      + `<td>${cellTxt(ddPlace(r))}${note ? `<div class="tm-sub">${note}</div>` : ""}</td><td>${cellTxt(r.ma)}</td>`
+      + `<td class="c"><input type="radio" class="tm-radio" name="main-dd" data-ddmain="${i}"${r.chinh ? " checked" : ""} aria-label="Địa điểm chính – dòng ${i + 1}" /></td>`
+      + `<td class="c-act"><div class="pl-acts"><button type="button" class="del-btn ed-btn" data-ddedit="${i}" aria-label="Sửa dòng ${i + 1}" title="Sửa">${icon("edit", 16)}</button>`
+      + `<button type="button" class="del-btn pl-del" data-dddel="${i}" aria-label="Xóa dòng ${i + 1}" title="Xóa">${icon("trash", 16)}</button></div></td></tr>`;
+  }).join("") : `<tr class="tm-empty"><td colspan="6">Chưa có bản ghi</td></tr>`;
+  return `<table style="min-width:960px"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+function renderGrid(t) {
+  const g = GRID[t], rows = store[t], box = $("#tbl-" + t), sec = box.closest(".tm-sec");
+  /* Mục 2: chưa thêm ai → ẩn bảng trống; nếu đã bấm Lưu mà vẫn trống → chỉ hiện dòng báo lỗi */
+  if (t === "ppl") {
+    const empty = !rows.length, err = empty && sec.classList.contains("invalid");
+    box.hidden = empty && !err; sec.classList.toggle("tm-noppl", empty);
+    box.innerHTML = empty ? (err ? `<div class="tm-ppl-err">${icon("alert", 14)}${esc(g.err)}</div>` : "") : `<div class="pl-list">${pplListHtml(rows)}</div>`;
+    setTimeout(updateNav); return;
+  }
+  if (t === "dd") { box.innerHTML = ddHtml(); setTimeout(updateNav); return; }
+  const head = `<tr><th class="c-no">#</th>`
+    + g.cols.map((c) => `<th${c.w ? ` style="width:${c.w}px"` : ""}${c.t === "radio" ? ' class="c"' : ""}>${esc(fv(c.l, {}))}${c.req ? '<span class="req">*</span>' : ""}</th>`).join("")
+    + `<th class="c-del"><span class="sr">Xóa</span></th></tr>`;
+  const errEmpty = sec.classList.contains("invalid") && g.err;
+  const body = rows.length
+    ? rows.map((r, i) => `<tr><td class="c-no">${i + 1}</td>`
+      + g.cols.map((c) => `<td${c.t === "radio" ? ' class="c"' : ""}>${cellHtml(t, c, r, i)}</td>`).join("")
+      + `<td class="c-del"><button type="button" class="del-btn" data-del="${t}" data-i="${i}" aria-label="Xóa dòng ${i + 1}" title="Xóa">${icon("trash", 16)}</button></td></tr>`).join("")
+    : `<tr class="tm-empty${errEmpty ? " err" : ""}"><td colspan="${g.cols.length + 2}">${errEmpty ? icon("alert", 14) + esc(g.err) : "Chưa có bản ghi"}</td></tr>`;
+  box.innerHTML = `<table style="min-width:${g.minW}px"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  setTimeout(updateNav);
+}
+const renderAllGrids = () => Object.keys(GRID).forEach(renderGrid);
+/* Vẽ lại bảng nhưng giữ con trỏ ở đúng ô đang thao tác */
+function rerender(t, el) {
+  const key = el && el.dataset ? [el.dataset.i, el.dataset.k] : null;
+  renderGrid(t);
+  if (!key) return;
+  const n = $(`#tbl-${t} [data-tbl="${t}"][data-i="${key[0]}"][data-k="${key[1]}"]`); if (n) n.focus();
+}
+function addRow(t, extra) {
+  const g = GRID[t], r = Object.assign(g.newRow ? g.newRow() : {}, extra || {});
+  if (g.cols.some((c) => c.t === "radio")) r.chinh = !store[t].some((x) => x.chinh);
+  store[t].push(r);
+  $("#tbl-" + t).closest(".tm-sec").classList.remove("invalid");
+  dirty = true; renderGrid(t);
+  const box = $("#tbl-" + t); box.scrollLeft = 0;
+  const first = box.querySelector(`tbody tr:last-child .control:not(:disabled), tbody tr:last-child [data-pick]`);
+  if (first) first.focus();
+}
+$$("[data-add]").forEach((b) => b.addEventListener("click", () => addRow(b.dataset.add)));
+$$("[data-party]").forEach((b) => b.addEventListener("click", () => (b.dataset.party === "person" ? openPM(null, b) : b.dataset.party === "org" ? openOM(null, b) : openRF(b))));
+form.addEventListener("click", (e) => {
+  const d = e.target.closest("[data-del]");
+  if (d) {
+    const t = d.dataset.del, list = store[t], i = +d.dataset.i, wasMain = list[i] && list[i].chinh;
+    if (t === "ppl" && !confirm(list[i].ten ? `Xóa “${list[i].ten}” khỏi danh sách cá nhân/tổ chức báo tin?` : "Xóa dòng này khỏi danh sách?")) return;
+    list.splice(i, 1);
+    if (wasMain && list.length) list[0].chinh = true;
+    dirty = true; renderGrid(t); return;
+  }
+  const p = e.target.closest("[data-pick]");
+  if (p) { fileIn.dataset.i = p.dataset.pick; fileIn.click(); }
+});
+form.addEventListener("input", (e) => {
+  const el = e.target; if (!el.dataset.tbl || el.tagName !== "INPUT" || el.type === "radio") return;
+  const r = store[el.dataset.tbl][+el.dataset.i]; r[el.dataset.k] = el.value;
+  if (r._bad && el.value.trim()) { r._bad.delete(el.dataset.k); el.classList.remove("invalid"); }
+});
+form.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.dataset.dauvu != null) { store.ppl[+el.dataset.dauvu].dauVu = el.checked; return; }   /* cột "Đầu vụ" ở bảng Đối tượng/ Người liên quan */
+  if (!el.dataset.tbl) return;
+  const t = el.dataset.tbl, r = store[t][+el.dataset.i], c = GRID[t].cols.find((x) => x.k === el.dataset.k);
+  if (c.t === "radio") { store[t].forEach((x, j) => (x.chinh = j === +el.dataset.i)); return; }
+  if (c.t !== "select") return;
+  r[c.k] = el.value;
+  if (r._bad && el.value) r._bad.delete(c.k);
+  if (c.onChange) c.onChange(r);
+  rerender(t, el);
+});
+/* Tệp tài liệu cho từng dòng */
+const fileIn = $("#f_file");
+fileIn.addEventListener("change", () => {
+  const f = fileIn.files[0], i = +fileIn.dataset.i; if (!f || !store.tl[i]) return;
+  store.tl[i].file = f; if (store.tl[i]._bad) store.tl[i]._bad.delete("file");
+  fileIn.value = ""; dirty = true; renderGrid("tl");
+  const b = $(`#tbl-tl [data-pick="${i}"]`); if (b) b.focus();
+});
+
+/* Căn cứ hành vi: "Chưa rõ hành vi" thì khóa bảng tội danh */
+$("#ckChuaRo").addEventListener("change", (e) => {
+  const on = e.target.checked;
+  $("#secToi").classList.toggle("off", on);
+  $('[data-add="toi"]').disabled = on;
+  if (on) $("#secToi").classList.remove("invalid");
+  renderGrid("toi");
+});
+
+/* ================= Thời gian xảy ra (chung cho vụ việc) ================= */
+const gioXR = $("#f_gioXR"), ngayXR = $("#f_ngayXR"), gioDen = $("#f_gioDen"), ngayDen = $("#f_ngayDen");
+ngayXR.max = TODAY_ISO; ngayDen.max = TODAY_ISO;
+$("#ckKhoang").addEventListener("change", (e) => {
+  const on = e.target.checked;
+  ["#wGioDen", "#wNgayDen", "#toSep"].forEach((s) => ($(s).hidden = !on));
+  $("#f_gioXR").closest(".ff").querySelector("label").textContent = on ? "Từ giờ" : "Giờ";
+  $("#f_ngayXR").closest(".ff").querySelector("label").textContent = on ? "Từ ngày" : "Ngày xảy ra vụ việc";
+  if (!on) { setVal(gioDen, ""); setVal(ngayDen, ""); }
+});
+$("#ckChuaXdTG").addEventListener("change", (e) => {
+  const on = e.target.checked;
+  [gioXR, ngayXR, gioDen, ngayDen].forEach((el) => { el.disabled = on; if (on) setVal(el, ""); });
+  $("#ckKhoang").disabled = on;
+  $("#ckKhoang").closest(".ck").classList.toggle("dis", on);
+});
+/* ================= Địa điểm xảy ra: vùng nhập + nút "Thêm" (mỗi lần Thêm = 1 dòng thời gian + địa điểm) ================= */
+const dF = (k) => $("#d_" + k);
+const ddXaList = () => ($("#ckDCCu").checked ? XA_CU : XA_MOI);
+/* Phường/Xã đứng trước Tỉnh/TP (theo mẫu): chưa chọn tỉnh → liệt kê mọi xã theo nhóm tỉnh; chọn xã → tự điền tỉnh */
+function ddFillXa() {
+  const s = dF("xa"), tinh = dF("tinh").value, L = ddXaList(), v = s.value;
+  s.innerHTML = `<option value="">${esc(s.dataset.ph)}</option>` + (tinh
+    ? (L[tinh] || []).map((x) => `<option>${esc(x)}</option>`).join("")
+    : Object.keys(L).map((t) => `<optgroup label="${esc(t)}">${L[t].map((x) => `<option>${esc(x)}</option>`).join("")}</optgroup>`).join(""));
+  if (v && [...s.options].some((o) => o.value === v)) s.value = v;
+  syncFF(s);
+  $("#d_xaL").textContent = $("#ckDCCu").checked ? "Phường/Xã (cũ)" : "Phường/Xã";
+}
+/* Khóa/mở ô theo Quốc gia và tùy chọn "Không xác định địa chỉ cụ thể" */
+function ddSync() {
+  const vn = dF("qg").value === "Việt Nam", khong = $("#ckKhongDC").checked;
+  ["xa", "tinh"].forEach((k) => { dF(k).disabled = !vn; if (!vn) setVal(dF(k), ""); });
+  ["chiTiet", "ma"].forEach((k) => { dF(k).disabled = khong; if (khong) setVal(dF(k), ""); });
+  $("#d_tinhReq").hidden = !vn;
+  $("#ckDCCu").disabled = !vn; if (!vn) $("#ckDCCu").checked = false;   /* địa chỉ trước sáp nhập chỉ áp dụng ở Việt Nam */
+  ddFillXa();
+}
+dF("tinh").addEventListener("change", () => { if (!(ddXaList()[dF("tinh").value] || []).includes(dF("xa").value)) setVal(dF("xa"), ""); ddFillXa(); });
+dF("xa").addEventListener("change", () => {
+  const x = dF("xa").value;
+  if (x && !dF("tinh").value) { setVal(dF("tinh"), Object.keys(ddXaList()).find((t) => ddXaList()[t].includes(x)) || ""); ddFillXa(); }
+});
+dF("qg").addEventListener("change", ddSync);
+$("#ckKhongDC").addEventListener("change", ddSync);
+$("#ckDCCu").addEventListener("change", () => { setVal(dF("xa"), ""); ddFillXa(); });
+
+/* Kiểm tra trước khi Thêm: viền đỏ ô thiếu + 1 dòng lỗi dưới vùng nhập */
+function ddCheck() {
+  const miss = [], chuaXd = $("#ckChuaXdTG").checked, khoang = $("#ckKhoang").checked;
+  if (!chuaXd && !ngayXR.value) miss.push([ngayXR, "Chọn ngày xảy ra vụ việc hoặc tick “Chưa xác định thời gian”"]);
+  if (!chuaXd && khoang && !ngayDen.value) miss.push([ngayDen, "Chọn “Đến ngày” cho khoảng thời gian"]);
+  else if (!chuaXd && khoang && ngayXR.value && (ngayDen.value + "T" + (gioDen.value || "23:59")) < (ngayXR.value + "T" + (gioXR.value || "00:00")))
+    miss.push([ngayDen, "“Đến ngày” phải sau “Từ ngày”"]);
+  if (!dF("qg").value) miss.push([dF("qg"), "Chọn quốc gia"]);
+  else if (dF("qg").value === "Việt Nam" && !dF("tinh").value) miss.push([dF("tinh"), "Chọn Tỉnh/TP (hoặc chọn Phường/Xã để tự điền Tỉnh/TP)"]);
+  $$("#ddInput .ff").forEach((f) => f.classList.remove("invalid"));
+  miss.forEach(([el]) => el.closest(".ff").classList.add("invalid"));
+  const er = $("#ddErr"); er.hidden = !miss.length;
+  er.innerHTML = miss.length ? icon("alert", 14) + esc(miss.map((m) => m[1]).join(" · ")) : "";
+  return miss;
+}
+const ddRead = () => ({
+  gio: gioXR.value, ngay: ngayXR.value, gioDen: gioDen.value, ngayDen: ngayDen.value,
+  khoang: $("#ckKhoang").checked, chuaXd: $("#ckChuaXdTG").checked, khongDC: $("#ckKhongDC").checked, dcCu: $("#ckDCCu").checked,
+  chiTiet: dF("chiTiet").value.trim(), xa: dF("xa").value, tinh: dF("tinh").value, qg: dF("qg").value, ma: dF("ma").value.trim(),
+});
+const setCk = (sel, on) => { const c = $(sel); if (c.checked !== on) { c.checked = on; c.dispatchEvent(new Event("change", { bubbles: true })); } };
+/* Đổ 1 dòng lên vùng nhập (để sửa); r = null → làm trống vùng nhập */
+function ddLoad(r) {
+  r = r || { qg: "Việt Nam" };
+  setCk("#ckChuaXdTG", false); setCk("#ckKhoang", !!r.khoang);
+  setVal(gioXR, r.gio || ""); setVal(ngayXR, r.ngay || ""); setVal(gioDen, r.gioDen || ""); setVal(ngayDen, r.ngayDen || "");
+  setCk("#ckChuaXdTG", !!r.chuaXd);
+  setVal(dF("qg"), r.qg || ""); $("#ckKhongDC").checked = !!r.khongDC; $("#ckDCCu").checked = !!r.dcCu;
+  setVal(dF("tinh"), ""); setVal(dF("xa"), ""); ddSync();
+  if (!dF("tinh").disabled) { setVal(dF("tinh"), r.tinh || ""); ddFillXa(); setVal(dF("xa"), r.xa || ""); }
+  if (!dF("chiTiet").disabled) { setVal(dF("chiTiet"), r.chiTiet || ""); setVal(dF("ma"), r.ma || ""); }
+  $$("#ddInput .ff").forEach((f) => f.classList.remove("invalid")); $("#ddErr").hidden = true;
+}
+function ddMode(i) {
+  ddEdit = i;
+  $("#ddAdd").textContent = i == null ? "Thêm" : "Cập nhật";
+  $("#ddCancel").hidden = i == null;
+}
+/* ---- Vùng nhập luôn hiển thị phía trên bảng ---- */
+let ddDirty = false;   /* đã gõ vào vùng nhập mà chưa bấm Thêm */
+function ddReset() { ddMode(null); ddLoad(null); ddDirty = false; renderGrid("dd"); }
+$("#ddInput").addEventListener("input", () => { ddDirty = true; });
+$("#ddInput").addEventListener("change", (e) => { if (e.isTrusted) ddDirty = true; });
+$("#ddCancel").addEventListener("click", ddReset);
+/* Lưu: kiểm tra → thêm (hoặc cập nhật) 1 dòng vào danh sách bên dưới → làm trống vùng nhập */
+function ddSave(silent) {
+  const miss = ddCheck();
+  if (miss.length) { if (!silent) miss[0][0].focus(); return false; }
+  const r = ddRead(), wasEdit = ddEdit != null;
+  if (wasEdit) { r.chinh = store.dd[ddEdit].chinh; store.dd[ddEdit] = r; }
+  else { r.chinh = !store.dd.some((x) => x.chinh); store.dd.push(r); }   /* dòng đầu tiên tự là địa điểm chính */
+  dirty = true; ddReset();
+  if (!silent) {
+    toast("ok", wasEdit ? "Đã cập nhật thời gian, địa điểm." : "Đã thêm thời gian, địa điểm xảy ra vụ việc vào danh sách.");
+    const row = $$("#tbl-dd tbody tr")[store.dd.indexOf(r)];
+    if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  return true;
+}
+$("#ddAdd").addEventListener("click", () => ddSave());
+/* Enter trong vùng nhập = bấm Thêm của mục 4 (không gửi cả form) */
+$("#ddInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); $("#ddAdd").click(); } });
+$("#ddInput").addEventListener("change", () => { if (!$("#ddErr").hidden) ddCheck(); });
+form.addEventListener("click", (e) => {
+  const ed = e.target.closest("[data-ddedit]"), del = e.target.closest("[data-dddel]");
+  if (ed) {   /* Sửa: đổ dòng lên vùng nhập phía trên, nút Lưu đổi thành Cập nhật */
+    const i = +ed.dataset.ddedit;
+    ddMode(i); ddLoad(store.dd[i]); ddDirty = false; renderGrid("dd");
+    $("#ddInput").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    setTimeout(() => { const f = $$("#ddInput .control").find((x) => !x.disabled); if (f) f.focus({ preventScroll: true }); }, 30);
+  }
+  if (del) {
+    const i = +del.dataset.dddel;
+    if (!confirm(`Xóa dòng ${i + 1} khỏi danh sách thời gian, địa điểm?`)) return;
+    const wasMain = store.dd[i].chinh; store.dd.splice(i, 1);
+    if (ddEdit === i) { ddMode(null); ddLoad(null); ddDirty = false; } else if (ddEdit != null && ddEdit > i) ddEdit--;
+    if (wasMain && store.dd.length) store.dd[0].chinh = true;
+    dirty = true; renderGrid("dd");
+  }
+});
+form.addEventListener("change", (e) => { const m = e.target.dataset && e.target.dataset.ddmain; if (m != null) store.dd.forEach((r, j) => (r.chinh = j === +m)); });
+setVal(dF("qg"), "Việt Nam"); ddSync();
+const placeText = (d) => [d.khongDC ? "Không xác định địa chỉ cụ thể" : d.chiTiet, d.xa, d.tinh, d.qg].filter(Boolean).join(", ");
+
+/* ================= Nội dung tin báo ================= */
+const nd = $("#f_noiDung");
+nd.addEventListener("input", () => { $("#ndCount").textContent = `${nd.value.length.toLocaleString("vi-VN")} / 300.000 ký tự`; });
+
+/* ================= Lưu / Đóng ================= */
+function genSo() { return "VV26-" + String(Math.floor(100000 + Math.random() * 899999)); }
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  /* Mục 4: đã nhập ở vùng nhập nhưng chưa bấm Thêm → tự lưu vào danh sách; thiếu thông tin → báo lỗi tại mục 4 */
+  if (ddDirty && !ddSave(true)) {
+    goSec(SECS.indexOf($("#secDD"))); updateNav();
+    const f = $("#ddInput .ff.invalid .control"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
+    toast("err", "Mục 4: thời gian, địa điểm đang nhập chưa đủ thông tin — bổ sung rồi bấm Thêm."); return;
+  }
+  const bad = [];
+  $$("[data-required]", form).forEach((el) => { const miss = !el.value.trim(); el.closest(".ff").classList.toggle("invalid", miss); if (miss) bad.push(el); });
+  const noPpl = !store.ppl.length; $("#secPpl").classList.toggle("invalid", noPpl);
+  const chuaRo = $("#ckChuaRo").checked;
+  const noToi = !store.toi.length && !chuaRo; $("#secToi").classList.toggle("invalid", noToi);
+  /* Ô bắt buộc trong các bảng nhập trực tiếp */
+  let nCell = 0;
+  Object.keys(GRID).forEach((t) => store[t].forEach((r) => {
+    r._bad = new Set(t === "toi" && chuaRo ? [] : GRID[t].cols.filter((c) => isReq(c, r) && cellEmpty(c, r)).map((c) => c.k));
+    nCell += r._bad.size;
+  }));
+  renderAllGrids();
+  const gridBad = $$(".tm-itable .control.invalid, .tm-itable .tm-filecell.invalid [data-pick]");
+  const firstBad = [...bad, ...gridBad, noPpl && $("[data-party]"), noToi && $('[data-add="toi"]')].filter(Boolean)
+    .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+  if (firstBad) {
+    const n = bad.length + nCell + noPpl + noToi;
+    /* Cuộn tới mục chứa lỗi đầu tiên rồi đưa con trỏ vào ô đó */
+    goSec(SECS.indexOf(firstBad.closest(".tm-sec")));
+    setTimeout(() => firstBad.focus({ preventScroll: true }), 30);
+    updateNav();
+    toast("err", `Còn ${n} mục bắt buộc chưa nhập — các ô cần bổ sung được viền đỏ.`); return;
+  }
+  /* Ghi vào phiên làm việc để trang danh sách hiển thị bản ghi mới */
+  const names = (roles) => store.ppl.filter((p) => roles.includes(p.vaiTro) && p.ten).map((p) => p.ten).join("; ");
+  const mainToiRow = $("#ckChuaRo").checked ? null : store.toi.find((t) => t.chinh) || store.toi[0];
+  const mainToi = mainToiRow && { hanhVi: toiInfo(mainToiRow.toi)[2], mucDo: mainToiRow.mucDo || "" };
+  const mainDD = store.dd.find((d) => d.chinh) || store.dd[0];
+  let added = [];
+  try { added = JSON.parse(sessionStorage.getItem("tb-added") || "[]"); } catch (err) {}
+  const so = genSo();
+  added.push({
+    so, ten: $("#f_ten").value.trim(), tn: $("#f_ngayTN").value, gioTN: $("#f_gioTN").value,
+    nguon: $("#f_nguon").value, hinhThuc: $("#f_httn").value, hinhThucXuLy: $("#f_htxl").value,
+    canBo: $("#f_canBo").value.replace(/\s*\(.*\)$/, ""),
+    nguoiTG: names(["Người tố giác", "Người báo tin", "Cơ quan, tổ chức báo tin"]),
+    nguoiBiTG: names(["Người bị tố giác", "Cơ quan, tổ chức bị tố giác"]),
+    hanhVi: mainToi ? mainToi.hanhVi : "Chưa rõ hành vi", mucDo: mainToi ? mainToi.mucDo : "",
+    diaDiem: mainDD ? placeText(mainDD) : "", noiDung: nd.value.trim(),
+  });
+  try { sessionStorage.setItem("tb-added", JSON.stringify(added)); } catch (err) {}
+  dirty = false;
+  location.href = "tin-bao-gop.html?added=" + encodeURIComponent(so);
+});
+function leave(href) {
+  if (dirty && !confirm("Thông tin đã nhập chưa được lưu. Bạn có chắc muốn rời khỏi màn hình này?")) return;
+  dirty = false; location.href = href;
+}
+$("#btnClose").addEventListener("click", () => leave("tin-bao-gop.html"));
+$("#crumbParent").addEventListener("click", (e) => { e.preventDefault(); leave("tin-bao-gop.html"); });
+$("#crumbList").addEventListener("click", (e) => { e.preventDefault(); leave("tin-bao-gop.html"); });
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ================= Khởi tạo ================= */
+hydrateIcons();
+/* ================= Popup "Thêm mới thông tin con người liên quan" =================
+   Mở khi bấm "Đối tượng/Người liên quan" (thêm mới) hoặc bấm nhãn / nút sửa ở dòng cá nhân trong bảng mục 2 (xem, sửa). */
+Object.assign(OPTIONS, {
+  gioiTinh: ["Nam", "Nữ", "Khác"],
+  noiCapCCCD: ["Cục Cảnh sát QLHC về TTXH", "Bộ Công an", "Công an tỉnh/thành phố"],
+  noiCapHC: ["Cục Quản lý xuất nhập cảnh", "Phòng QLXNC Công an tỉnh/thành phố", "Cơ quan đại diện Việt Nam ở nước ngoài"],
+  danToc: ["Kinh", "Tày", "Thái", "Mường", "Khmer", "Hoa", "Nùng", "H'Mông", "Dao", "Khác"],
+  ngheNghiep: ["Cán bộ, công chức, viên chức", "Công nhân", "Nông dân", "Kinh doanh tự do", "Học sinh, sinh viên", "Lao động tự do", "Hưu trí", "Không nghề nghiệp", "Khác"],
+  trinhDo: ["Không biết chữ", "Tiểu học", "THCS (9/12)", "THPT (12/12)", "Trung cấp", "Cao đẳng", "Đại học", "Sau đại học"],
+  thanhPhan: ["Công nhân", "Nông dân", "Cán bộ, công chức", "Tiểu thương", "Trí thức", "Khác"],
+  tonGiao: ["Không", "Phật giáo", "Công giáo", "Tin lành", "Cao Đài", "Hòa Hảo", "Hồi giáo", "Khác"],
+  maTuy: ["Không", "Sử dụng trái phép chất ma túy", "Nghiện ma túy", "Đang cai nghiện"],
+  llvt: ["Không", "Quân đội nhân dân", "Công an nhân dân", "Dân quân tự vệ"],
+  dtnv: ["Không", "Đối tượng truy nã", "Đối tượng hình sự", "Đối tượng ma túy", "Đối tượng kinh tế"],
+  quanHe: ["Bố", "Mẹ", "Vợ", "Chồng", "Con", "Anh", "Chị", "Em", "Ông", "Bà", "Khác"],
+});
+const PM_ADDR = [
+  { k: "noiSinh", l: "Nơi sinh" },
+  { k: "queQuan", l: "Quê quán" },
+  { k: "dktt", l: "Nơi ĐKTT", copy: "queQuan" },
+  { k: "tamTru", l: "Nơi tạm trú", copy: "dktt" },
+  { k: "hienTai", l: "Nơi ở hiện tại", copy: "tamTru" },
+];
+const PM_DEFAULT = { danToc: "Kinh", quocTich: "Việt Nam", tonGiao: "Không", dangVien: "Không", tienAn: "Không" };
+const pm = $("#pm"), pmOv = $("#pmOverlay");
+const pmF = (k) => $("#p_" + k);
+const PM_KEYS = $$("[id^='p_']", pm).map((el) => el.id.slice(2));
+let pmEdit = null, pmOpener = null, pmDirty = false, pmAddr = {}, pmRel = [], pmPhoto = "";
+
+/* Ô nhãn nổi: nhãn nằm trong ô khi trống, nổi lên viền trên khi có giá trị/đang nhập */
+const pfSync = (el) => { const f = el.closest(".pf"); if (f) f.classList.toggle("on", !!el.value); };
+function pfSet(el, v) {
+  if (el.dataset.type && v) el.type = el.dataset.type;
+  el.value = v || "";
+  if (el.dataset.type && !v && document.activeElement !== el) el.type = "text";
+  if (el.tagName === "SELECT") el.classList.toggle("is-empty", !el.value);
+  pfSync(el);
+}
+$$("select[data-opts]", pm).forEach((s) => { s.innerHTML = `<option value=""></option>` + OPTIONS[s.dataset.opts].map((o) => `<option>${esc(o)}</option>`).join(""); });
+pmF("vaiTro").innerHTML = `<option value=""></option>` + ROLE.person.map((o) => `<option>${esc(o)}</option>`).join("");
+$$(".pf > .control", pm).forEach((el) => {
+  const lb = el.parentElement.querySelector("label").firstChild.textContent.trim();
+  const low = /^[A-ZĐÂ][a-zà-ỹđ]/.test(lb) ? lb[0].toLowerCase() + lb.slice(1) : lb;
+  if (el.tagName === "SELECT") el.options[0].textContent = "Chọn " + low;
+  else if (el.dataset.type === "date") el.placeholder = "dd/mm/yyyy";
+  else el.placeholder = "Nhập " + low;
+});
+$$(".pm-chev", pm).forEach((c) => { c.innerHTML = icon("chevDown", 16); });
+pmF("vaiTro").options[0].textContent = "Chọn vai trò người tham gia tố tụng *"; /* ô không có nhãn → đánh dấu bắt buộc ngay trong gợi ý */
+
+/* ---- Địa chỉ: Số nhà · Phường/Xã · Tỉnh/TP · Quốc gia + dòng "Trước đây là" (dùng chung cho popup người & cơ quan, tổ chức) ---- */
+const fmtAddr = (a) => (a ? [a.so, a.xa, a.tinh, a.qg && a.qg !== "Việt Nam" ? a.qg : ""].filter(Boolean).join(", ") : "");
+/* box: ô chứa bảng · ck: checkbox "trước sáp nhập" · defs: danh sách loại địa chỉ · pre: tiền tố id · get(): đối tượng địa chỉ hiện tại · dirty(): đánh dấu đã sửa */
+function addrCtl({ box, ck, defs, pre, get, dirty }) {
+  const xaList = () => (ck.checked ? XA_CU : XA_MOI);
+  const tinhOfXa = (xa) => Object.keys(xaList()).find((t) => xaList()[t].includes(xa)) || "";
+  function prevLine(a) {
+    if (!a.xa || !a.tinh) return "—";
+    const cu = ck.checked, from = (cu ? XA_CU : XA_MOI)[a.tinh] || [], to = (cu ? XA_MOI : XA_CU)[a.tinh] || [];
+    const i = from.indexOf(a.xa);
+    return i < 0 || !to.length ? "—" : `${to[i % to.length]}, ${a.tinh}`;
+  }
+  function render() {
+    const st = get(), cu = ck.checked, xaL = cu ? "Phường/Xã (cũ)" : "Phường/Xã";
+    const head = `<div class="pm-addr-h" aria-hidden="true"><span>Loại địa chỉ</span><span></span><span>Số nhà, đường, phố</span><span>${xaL}</span><span>Tỉnh/TP</span><span>Quốc gia</span></div>`;
+    box.innerHTML = head + defs.map((d, i) => {
+      const a = st[d.k], vn = a.qg === "Việt Nam";
+      const xaOpts = a.tinh ? (xaList()[a.tinh] || []).map((x) => `<option${x === a.xa ? " selected" : ""}>${esc(x)}</option>`).join("")
+        : Object.keys(xaList()).map((t) => `<optgroup label="${esc(t)}">${xaList()[t].map((x) => `<option>${esc(x)}</option>`).join("")}</optgroup>`).join("");
+      const sel = (f, lbl, ph, opts, dis) => `<select class="control${a[f] ? "" : " is-empty"}" id="${pre}_${d.k}_${f}" data-a="${d.k}" data-f="${f}" aria-label="${esc(d.l)} – ${lbl}"${dis ? " disabled" : ""}><option value="">${ph}</option>${opts}</select>`;
+      return `<div class="pm-addr-r">
+      <span class="pm-addr-t">${d.l}</span>
+      ${d.copy ? `<button type="button" class="pm-copy" data-copy="${d.k}" title="Lấy theo ${esc(defs[i - 1].l)}" aria-label="${esc(d.l)}: lấy theo ${esc(defs[i - 1].l)}">${icon("copy", 16)}</button>` : `<span></span>`}
+      <input class="control" id="${pre}_${d.k}_so" data-a="${d.k}" data-f="so" value="${esc(a.so || "")}" placeholder="Nhập số nhà, đường, phố" aria-label="${esc(d.l)} – Số nhà, đường, phố" />
+      ${sel("xa", xaL, "Chọn phường/xã", xaOpts, !vn)}
+      ${sel("tinh", "Tỉnh/TP", "Chọn tỉnh/TP", OPTIONS.tinh.map((x) => `<option${x === a.tinh ? " selected" : ""}>${esc(x)}</option>`).join(""), !vn)}
+      ${sel("qg", "Quốc gia", "Chọn quốc gia", OPTIONS.quocGia.map((x) => `<option${x === a.qg ? " selected" : ""}>${esc(x)}</option>`).join(""), false)}
+      <div class="pm-prev">${cu ? "Nay là" : "Trước đây là"}: <span>${esc(prevLine(a))}</span></div>
+    </div>`;
+    }).join("");
+    $$("select", box).forEach((el) => { if (el.dataset.f === "xa" && st[el.dataset.a].xa) el.value = st[el.dataset.a].xa; });
+  }
+  box.addEventListener("input", (e) => { const el = e.target; if (el.dataset.f === "so") { get()[el.dataset.a].so = el.value; pfSync(el); dirty(); } });
+  box.addEventListener("change", (e) => {
+    const el = e.target, a = get()[el.dataset.a], f = el.dataset.f; if (!a || f === "so") return;
+    a[f] = el.value; dirty();
+    if (f === "xa" && el.value && !a.tinh) a.tinh = tinhOfXa(el.value);           /* chọn xã trước → tự điền tỉnh */
+    if (f === "tinh" && !(xaList()[a.tinh] || []).includes(a.xa)) a.xa = "";       /* đổi tỉnh → bỏ xã không thuộc tỉnh */
+    if (f === "qg" && a.qg !== "Việt Nam") { a.xa = ""; a.tinh = ""; }
+    render(); const n = $("#" + el.id); if (n) n.focus();
+  });
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-copy]"); if (!b) return;
+    const st = get(), i = defs.findIndex((d) => d.k === b.dataset.copy), src = st[defs[i - 1].k];
+    if (!src.so && !src.xa && !src.tinh) { toast("info", `${defs[i - 1].l} chưa có thông tin để lấy theo.`); return; }
+    st[b.dataset.copy] = { ...src }; dirty(); render();
+  });
+  ck.addEventListener("change", () => { const st = get(); defs.forEach((d) => { st[d.k].xa = ""; }); dirty(); render(); });
+  return render;
+}
+const renderAddr = addrCtl({ box: $("#pmAddr"), ck: $("#pmDCCu"), defs: PM_ADDR, pre: "pa", get: () => pmAddr, dirty: () => { pmDirty = true; } });
+
+/* ---- Mối quan hệ: bảng nhập trực tiếp ---- */
+const REL_COLS = [
+  { k: "hoTen", l: "Họ tên", ph: "Nhập họ tên" },
+  { k: "namSinh", l: "Năm sinh", w: 100, ph: "yyyy", mode: "numeric" },
+  { k: "gioiTinh", l: "Giới tính", w: 110, opts: "gioiTinh", ph: "Chọn" },
+  { k: "cccd", l: "CCCD/CMT", w: 150, ph: "Nhập số CCCD", mode: "numeric" },
+  { k: "quanHe", l: "Quan hệ", w: 130, opts: "quanHe", ph: "Chọn" },
+  { k: "noiO", l: "Nơi ở hiện nay", ph: "Nhập nơi ở" },
+];
+function renderRel() {
+  const head = `<tr><th class="c-no">TT</th>${REL_COLS.map((c) => `<th${c.w ? ` style="width:${c.w}px"` : ""}>${c.l}</th>`).join("")}<th class="c-del">Thao tác</th></tr>`;
+  const body = pmRel.length ? pmRel.map((r, i) => `<tr><td class="c-no">${i + 1}</td>${REL_COLS.map((c) => `<td>${c.opts
+    ? `<select class="control${r[c.k] ? "" : " is-empty"}" data-rel="${i}" data-k="${c.k}" aria-label="${c.l} – dòng ${i + 1}"><option value="">${c.ph}</option>${OPTIONS[c.opts].map((o) => `<option${o === r[c.k] ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+    : `<input class="control" data-rel="${i}" data-k="${c.k}" value="${esc(r[c.k] || "")}" placeholder="${c.ph}"${c.mode ? ` inputmode="${c.mode}"` : ""} aria-label="${c.l} – dòng ${i + 1}" />`}</td>`).join("")}
+    <td class="c-del"><button type="button" class="del-btn" data-reldel="${i}" aria-label="Xóa dòng ${i + 1}" title="Xóa">${icon("trash", 16)}</button></td></tr>`).join("")
+    : `<tr class="tm-empty"><td colspan="${REL_COLS.length + 2}">Chưa có dữ liệu</td></tr>`;
+  $("#pmRel").innerHTML = `<table style="min-width:900px"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  $("#pmRelCnt").textContent = pmRel.length || "";
+}
+$("#pmRelAdd").addEventListener("click", () => { pmRel.push({}); pmDirty = true; renderRel(); $("#pmRel tbody tr:last-child .control").focus(); });
+$("#pmRel").addEventListener("input", (e) => { const el = e.target; if (el.dataset.rel != null) { pmRel[+el.dataset.rel][el.dataset.k] = el.value; if (el.tagName === "SELECT") el.classList.toggle("is-empty", !el.value); } });
+$("#pmRel").addEventListener("click", (e) => { const b = e.target.closest("[data-reldel]"); if (b) { pmRel.splice(+b.dataset.reldel, 1); pmDirty = true; renderRel(); } });
+
+/* ---- Ảnh 3×4 ---- */
+$("#pmPhotoBtn").addEventListener("click", () => $("#pmPhotoIn").click());
+$("#pmPhotoIn").addEventListener("change", (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (!f.type.startsWith("image/")) { toast("err", "Vui lòng chọn tệp ảnh."); return; }
+  const rd = new FileReader(); rd.onload = () => { pmPhoto = rd.result; showPhoto(); pmDirty = true; }; rd.readAsDataURL(f);
+});
+function showPhoto() {
+  const img = $("#pmPhotoImg"); img.hidden = !pmPhoto; if (pmPhoto) img.src = pmPhoto;
+  $("#pmPhoto").classList.toggle("has", !!pmPhoto);
+  $("#pmPhotoBtn span:last-child").textContent = pmPhoto ? "Đổi ảnh" : "Tải ảnh";
+}
+
+/* ---- Ràng buộc giữa các ô ---- */
+function pmRules() {
+  const hasId = !!pmF("cccd").value.trim(), ly = pmF("lyDo");
+  ly.disabled = hasId; if (hasId && ly.value) pfSet(ly, "");                       /* có CCCD → không cần lý do */
+  const ta = pmF("ttTienAn"); ta.disabled = pmF("tienAn").value !== "Có"; if (ta.disabled && ta.value) pfSet(ta, "");
+}
+pm.addEventListener("input", (e) => {
+  const el = e.target; if (!el.id || !el.id.startsWith("p_")) return;
+  if (el.id === "p_cccd") el.value = el.value.replace(/\D/g, "");
+  pfSync(el); pmDirty = true; el.closest(".pf").classList.remove("invalid"); pmRules();
+});
+pm.addEventListener("change", (e) => {
+  const el = e.target; if (!el.id || !el.id.startsWith("p_")) return;
+  if (el.tagName === "SELECT") el.classList.toggle("is-empty", !el.value);
+  pfSync(el); pmDirty = true; if (el.value) el.closest(".pf").classList.remove("invalid"); pmRules();
+  if ($(".tm-nav-item.err", pm)) pmTabErr($$(".pf.invalid .control", pm));
+});
+/* Ô ngày: bấm icon lịch mở bộ chọn */
+pm.addEventListener("click", (e) => { const ic = e.target.closest(".pf-ic > .ic"); if (ic) { const inp = ic.parentElement.querySelector("input"); if (!inp.disabled) inp.focus(); } });
+/* 4 nhóm dạng tab: mỗi lần hiện 1 nhóm */
+const pmTabs = $$('[role="tab"]', pm), pmPanes = pmTabs.map((t) => $("#" + t.getAttribute("aria-controls")));
+/* Trường thuộc tab k? (khung "Thông tin khác" tách riêng nhưng thuộc tab 2) */
+const pmInTab = (k, el) => pmPanes[k].contains(el) || (k === 1 && $("#pmOther").contains(el));
+function pmTab(i, focus) {
+  pmTabs.forEach((t, k) => { const on = k === i; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; pmPanes[k].hidden = !on; });
+  $("#pmOther").hidden = i !== 1;
+  $$(".pm-tabx", pm).forEach((x) => { x.hidden = +x.dataset.for !== i; });
+  $(".pm-body", pm).scrollTop = 0;
+  if (focus) pmTabs[i].focus();
+}
+/* Đánh dấu tab còn trường bắt buộc chưa nhập (sau khi đã bấm Lưu) */
+function pmTabErr(bad) { pmTabs.forEach((t, k) => t.classList.toggle("err", bad.some((el) => pmInTab(k, el)))); }
+pmTabs.forEach((t, i) => {
+  t.addEventListener("click", () => pmTab(i));
+  t.addEventListener("keydown", (e) => {
+    const n = pmTabs.length, k = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (k != null) { e.preventDefault(); pmTab(k, true); }
+  });
+});
+
+/* ---- Tra cứu CSDL dân cư (bản demo: trả về dữ liệu mẫu) ---- */
+$("#pmLookup").addEventListener("click", () => {
+  const need = ["hoTen", "gioiTinh", "ngaySinh", "cccd"].filter((k) => !pmF(k).value.trim() || (k === "cccd" && pmF(k).value.length !== 12));
+  need.forEach((k) => pmF(k).closest(".pf").classList.add("invalid"));
+  if (need.length) { pmF(need[0]).focus(); toast("err", "Nhập đủ Họ tên, Giới tính, Ngày sinh và CCCD (12 số) để tra cứu."); return; }
+  const b = $("#pmLookup"); b.disabled = true; b.lastChild.textContent = "Đang tra cứu…";
+  setTimeout(() => {
+    b.disabled = false; b.lastChild.textContent = "Tra cứu";
+    pfSet(pmF("ngayCapCCCD"), "2021-05-12"); pfSet(pmF("noiCapCCCD"), OPTIONS.noiCapCCCD[0]);
+    pfSet(pmF("danToc"), "Kinh"); pfSet(pmF("quocTich"), "Việt Nam"); pfSet(pmF("tonGiao"), "Không");
+    pmAddr.noiSinh = { so: "", xa: "Phường Cửa Nam", tinh: "Hà Nội", qg: "Việt Nam" };
+    pmAddr.queQuan = { so: "", xa: "Phường Cửa Nam", tinh: "Hà Nội", qg: "Việt Nam" };
+    pmAddr.dktt = { so: "Số 25 ngõ 102 Hàng Bông", xa: "Phường Hoàn Kiếm", tinh: "Hà Nội", qg: "Việt Nam" };
+    pmAddr.hienTai = { ...pmAddr.dktt };
+    if ($("#pmDCCu").checked) { $("#pmDCCu").checked = false; }
+    renderAddr(); pmRules(); pmDirty = true;
+    toast("ok", "Đã lấy thông tin công dân từ CSDL quốc gia về dân cư.");
+  }, 600);
+});
+
+/* ---- Mở / đóng ---- */
+function openPM(idx, opener) {
+  pmEdit = idx; pmOpener = opener || null; pmDirty = false;
+  const r = idx != null ? store.ppl[idx] : null, d = (r && r.detail) || {};
+  const vals = r ? { ...d, vaiTro: r.vaiTro, hoTen: r.ten, cccd: d.cccd != null ? d.cccd : r.giayTo, sdt: r.sdt } : { ...PM_DEFAULT };
+  PM_KEYS.forEach((k) => { pfSet(pmF(k), vals[k] || ""); pmF(k).closest(".pf").classList.remove("invalid"); });
+  $("#pmDCCu").checked = !!d.dcCu;
+  pmAddr = {}; PM_ADDR.forEach((a) => { pmAddr[a.k] = d.addr && d.addr[a.k] ? { ...d.addr[a.k] } : { so: "", xa: "", tinh: "", qg: "Việt Nam" }; });
+  if (r && !d.addr && r.diaChi) pmAddr.hienTai.so = r.diaChi;
+  pmRel = (d.rel || []).map((x) => ({ ...x })); pmPhoto = d.photo || "";
+  pmTab(0); pmTabErr([]);
+  $("#pmTitle").textContent = r ? "Thông tin con người liên quan" : "Thêm mới thông tin con người liên quan";
+  renderAddr(); renderRel(); showPhoto(); pmRules();
+  pmOv.hidden = false; $(".pm-body", pm).scrollTop = 0;
+  setTimeout(() => pmF(r ? "hoTen" : "vaiTro").focus(), 30);
+}
+function closePM(force) {
+  if (!force && pmDirty && !confirm("Đóng mà không lưu thông tin đã nhập?")) return;
+  pmOv.hidden = true;
+  if (pmOpener && document.body.contains(pmOpener)) pmOpener.focus();
+}
+$$("[data-pm-close]", pm).forEach((b) => b.addEventListener("click", () => closePM()));
+pmOv.addEventListener("mousedown", (e) => { if (e.target === pmOv) closePM(); });
+document.addEventListener("keydown", (e) => {
+  if (pmOv.hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); closePM(); return; }
+  if (e.key !== "Tab") return;                                                       /* giữ Tab trong hộp thoại */
+  const f = $$("button, input, select, textarea", pm).filter((x) => !x.disabled && !x.hidden && x.offsetParent);
+  if (!f.length) return;
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+});
+
+/* ---- Lưu: kiểm tra bắt buộc rồi ghi vào bảng mục 2 ---- */
+$("#pmSave").addEventListener("click", () => {
+  pmRules();
+  const bad = $$("[data-req]", pm).filter((el) => !el.disabled && !el.value.trim());
+  $$(".pf.invalid", pm).forEach((f) => f.classList.remove("invalid"));
+  bad.forEach((el) => el.closest(".pf").classList.add("invalid"));
+  pmTabErr(bad);
+  if (bad.length) {
+    const gi = pmPanes.findIndex((p, k) => pmInTab(k, bad[0]));
+    if (gi >= 0 && !pmTabs[gi].classList.contains("on")) pmTab(gi);
+    bad[0].focus();
+    toast("err", `Còn ${bad.length} trường bắt buộc chưa nhập.`); return;
+  }
+  const detail = {};
+  PM_KEYS.forEach((k) => { detail[k] = pmF(k).value; });
+  detail.dcCu = $("#pmDCCu").checked; detail.addr = JSON.parse(JSON.stringify(pmAddr));
+  detail.rel = pmRel.filter((x) => Object.values(x).some((v) => String(v || "").trim())); detail.photo = pmPhoto;
+  const row = { type: "person", vaiTro: detail.vaiTro, ten: detail.hoTen.trim(), giayTo: detail.cccd || detail.hoChieu, sdt: detail.sdt,
+    diaChi: fmtAddr(pmAddr.hienTai) || fmtAddr(pmAddr.dktt), detail };
+  if (pmEdit != null) { const r = store.ppl[pmEdit]; delete r._bad; Object.assign(r, row); }
+  else { store.ppl.push(row); $("#secPpl").classList.remove("invalid"); }
+  dirty = true; renderGrid("ppl");
+  closePM(true);
+  toast("ok", pmEdit != null ? `Đã cập nhật thông tin “${row.ten}”.` : `Đã thêm “${row.ten}” vào danh sách cá nhân/tổ chức báo tin.`);
+});
+/* Bấm nhãn "Đối tượng/ Người liên quan" hoặc nút sửa ở dòng cá nhân → mở popup để xem, sửa */
+form.addEventListener("click", (e) => { const b = e.target.closest("[data-pedit]"); if (b) openPM(+b.dataset.pedit, b); });
+
+/* ================= Popup "Thêm mới cơ quan, tổ chức liên quan" (cùng khung với popup người) ================= */
+const om = $("#om"), omOv = $("#omOverlay");
+const omF = (k) => $("#o_" + k);
+const OM_KEYS = $$("[id^='o_']", om).map((el) => el.id.slice(2));
+const OM_ADDR = [{ k: "truSo", l: "Trụ sở chính" }, { k: "lienLac", l: "Địa chỉ liên lạc", copy: "truSo" }];
+const OM_DEFAULT = { quocGia: "Việt Nam" };
+let omEdit = null, omOpener = null, omDirty = false, omAddr = {};
+omF("quocGia").innerHTML = `<option value="">Chọn quốc gia</option>` + OPTIONS.quocGia.map((o) => `<option>${esc(o)}</option>`).join("");
+const renderOmAddr = addrCtl({ box: $("#omAddr"), ck: $("#omDCCu"), defs: OM_ADDR, pre: "oa", get: () => omAddr, dirty: () => { omDirty = true; } });
+const omRoleCks = $$("#omRoles input");
+const omRoles = () => omRoleCks.filter((c) => c.checked).map((c) => c.value);
+/* "Cơ quan khác" chỉ nhập khi chọn "Cơ quan liên quan" */
+function omRules() { const k = omF("khac"), on = $("#omRoleLQ").checked; k.disabled = !on; if (!on && k.value) pfSet(k, ""); }
+
+om.addEventListener("input", (e) => {
+  const el = e.target; if (!el.id || !el.id.startsWith("o_")) return;
+  if (el.id === "o_mst") el.value = el.value.replace(/\D/g, "");
+  pfSync(el); omDirty = true; el.closest(".pf").classList.remove("invalid");
+});
+om.addEventListener("change", (e) => {
+  const el = e.target;
+  if (omRoleCks.includes(el)) { omDirty = true; omRules(); if (omRoles().length) $("#omRoles").classList.remove("invalid"); }
+  else if (el.name === "omPhanLoai") omDirty = true;
+  else if (el.id && el.id.startsWith("o_")) {
+    if (el.tagName === "SELECT") el.classList.toggle("is-empty", !el.value);
+    pfSync(el); omDirty = true; if (el.value) el.closest(".pf").classList.remove("invalid");
+  }
+});
+om.addEventListener("click", (e) => { const ic = e.target.closest(".pf-ic > .ic"); if (ic) { const inp = ic.parentElement.querySelector("input"); if (!inp.disabled) inp.focus(); } });
+
+/* ---- Tra cứu theo Mã số thuế (bản demo: trả về dữ liệu mẫu) ---- */
+$("#omLookup").addEventListener("click", () => {
+  const mst = omF("mst");
+  if (![10, 13].includes(mst.value.length)) { mst.closest(".pf").classList.add("invalid"); mst.focus(); toast("err", "Mã số thuế gồm 10 hoặc 13 chữ số."); return; }
+  const b = $("#omLookup"); b.disabled = true; b.lastChild.textContent = "Đang tra cứu…";
+  setTimeout(() => {
+    b.disabled = false; b.lastChild.textContent = "Tra cứu";
+    pfSet(omF("tenVN"), "Công ty TNHH Thương mại Dịch vụ Minh Phát"); pfSet(omF("tenNN"), "Minh Phat Trading Service Company Limited");
+    pfSet(omF("tenVT"), "MINH PHAT CO., LTD"); pfSet(omF("quocGia"), "Việt Nam");
+    pfSet(omF("soGCN"), mst.value); pfSet(omF("ngayGCN"), "2019-03-15"); pfSet(omF("coQuanGCN"), "Sở Kế hoạch và Đầu tư TP. Hà Nội");
+    if ($("#omDCCu").checked) $("#omDCCu").checked = false;
+    omAddr.truSo = { so: "Số 18 phố Lý Thường Kiệt", xa: "Phường Cửa Nam", tinh: "Hà Nội", qg: "Việt Nam" };
+    renderOmAddr(); omDirty = true; $$(".pf.invalid", om).forEach((f) => f.classList.remove("invalid"));
+    toast("ok", "Đã lấy thông tin từ CSDL quốc gia về đăng ký doanh nghiệp.");
+  }, 600);
+});
+
+/* ---- Mở / đóng ---- */
+function openOM(idx, opener) {
+  omEdit = idx; omOpener = opener || null; omDirty = false;
+  const r = idx != null ? store.ppl[idx] : null, d = (r && r.detail) || {};
+  const vals = r ? { ...d, tenVN: r.ten, mst: d.mst != null ? d.mst : r.giayTo, sdt: r.sdt } : { ...OM_DEFAULT };
+  OM_KEYS.forEach((k) => { pfSet(omF(k), vals[k] || ""); omF(k).closest(".pf").classList.remove("invalid"); });
+  /* Tư cách có thể đã đổi trực tiếp trên bảng → ưu tiên giá trị trên bảng */
+  const roles = r && r.vaiTro && !(d.roles || []).includes(r.vaiTro) ? [r.vaiTro] : d.roles || [];
+  omRoleCks.forEach((c) => { c.checked = roles.includes(c.value); });
+  $$('[name="omPhanLoai"]', om).forEach((x) => { x.checked = x.value === d.phanLoai; });
+  $("#omRoles").classList.remove("invalid");
+  $("#omDCCu").checked = !!d.dcCu;
+  omAddr = {}; OM_ADDR.forEach((a) => { omAddr[a.k] = d.addr && d.addr[a.k] ? { ...d.addr[a.k] } : { so: "", xa: "", tinh: "", qg: "Việt Nam" }; });
+  if (r && !d.addr && r.diaChi) omAddr.truSo.so = r.diaChi;
+  $(".pm-body", om).scrollTop = 0;
+  $("#omTitle").textContent = r ? "Thông tin cơ quan, tổ chức liên quan" : "Thêm mới cơ quan, tổ chức liên quan";
+  renderOmAddr(); omRules();
+  omOv.hidden = false;
+  setTimeout(() => omF("mst").focus(), 30);
+}
+function closeOM(force) {
+  if (!force && omDirty && !confirm("Đóng mà không lưu thông tin đã nhập?")) return;
+  omOv.hidden = true;
+  if (omOpener && document.body.contains(omOpener)) omOpener.focus();
+}
+$$("[data-om-close]", om).forEach((b) => b.addEventListener("click", () => closeOM()));
+omOv.addEventListener("mousedown", (e) => { if (e.target === omOv) closeOM(); });
+document.addEventListener("keydown", (e) => {
+  if (omOv.hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); closeOM(); return; }
+  if (e.key !== "Tab") return;                                                       /* giữ Tab trong hộp thoại */
+  const f = $$("button, input, select, textarea", om).filter((x) => !x.disabled && !x.hidden && x.offsetParent);
+  if (!f.length) return;
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+});
+
+/* ---- Lưu: kiểm tra bắt buộc rồi ghi vào bảng mục 2 ---- */
+$("#omSave").addEventListener("click", () => {
+  omRules();
+  const roles = omRoles();
+  const badF = $$("[data-req]", om).filter((el) => !el.disabled && !el.value.trim());
+  $$(".pf.invalid", om).forEach((f) => f.classList.remove("invalid"));
+  badF.forEach((el) => el.closest(".pf").classList.add("invalid"));
+  $("#omRoles").classList.toggle("invalid", !roles.length);
+  const bad = [...(roles.length ? [] : [omRoleCks[0]]), ...badF];
+  if (bad.length) {
+    bad[0].focus();
+    toast("err", `Còn ${bad.length} trường bắt buộc chưa nhập.`); return;
+  }
+  const detail = {};
+  OM_KEYS.forEach((k) => { detail[k] = omF(k).value; });
+  detail.roles = roles; detail.dcCu = $("#omDCCu").checked; detail.addr = JSON.parse(JSON.stringify(omAddr));
+  detail.phanLoai = (($$('[name="omPhanLoai"]', om).find((x) => x.checked)) || {}).value || "";
+  const row = { type: "org", vaiTro: roles[0], ten: detail.tenVN.trim(), giayTo: detail.mst, sdt: detail.sdt,
+    diaChi: fmtAddr(omAddr.truSo) || fmtAddr(omAddr.lienLac), detail };
+  if (omEdit != null) { const r = store.ppl[omEdit]; delete r._bad; Object.assign(r, row); }
+  else { store.ppl.push(row); $("#secPpl").classList.remove("invalid"); }
+  dirty = true; renderGrid("ppl");
+  closeOM(true);
+  toast("ok", omEdit != null ? `Đã cập nhật thông tin “${row.ten}”.` : `Đã thêm “${row.ten}” vào danh sách cá nhân/tổ chức báo tin.`);
+});
+form.addEventListener("click", (e) => { const b = e.target.closest("[data-oedit]"); if (b) openOM(+b.dataset.oedit, b); });
+
+/* ================= Hộp thoại "Người/ cơ quan tố giác từ chối cung cấp thông tin" ================= */
+const rf = $("#rf"), rfOv = $("#rfOverlay"), rfIn = $("#rfLyDo");
+let rfOpener = null;
+function openRF(opener) {
+  rfOpener = opener || null;
+  rfIn.value = ""; pfSync(rfIn); $('#rf input[name="rfDT"][value="Cá nhân"]').checked = true; rfIn.closest(".pf").classList.remove("invalid"); $("#rfErr").hidden = true;
+  rfOv.hidden = false;
+  setTimeout(() => rfIn.focus(), 30);
+}
+function closeRF(force) {
+  if (!force && rfIn.value.trim() && !confirm("Đóng mà không lưu lý do đã nhập?")) return;
+  rfOv.hidden = true;
+  if (!force && rfOpener && document.body.contains(rfOpener)) rfOpener.focus();
+}
+rfIn.addEventListener("input", () => { pfSync(rfIn); if (rfIn.value.trim()) { rfIn.closest(".pf").classList.remove("invalid"); $("#rfErr").hidden = true; } });
+$$("[data-rf-close]", rf).forEach((b) => b.addEventListener("click", () => closeRF()));
+rfOv.addEventListener("mousedown", (e) => { if (e.target === rfOv) closeRF(); });
+$("#rfOk").addEventListener("click", () => {
+  const v = rfIn.value.trim();
+  if (!v) { rfIn.closest(".pf").classList.add("invalid"); $("#rfErr").hidden = false; rfIn.focus(); return; }
+  store.ppl.push({ type: "refuse", vaiTro: $('#rf input[name="rfDT"]:checked').value, diaChi: v });
+  $("#secPpl").classList.remove("invalid");
+  dirty = true; renderGrid("ppl");
+  closeRF(true); if (rfOpener && document.body.contains(rfOpener)) rfOpener.focus();
+  toast("ok", "Đã ghi nhận trường hợp từ chối cung cấp thông tin.");
+});
+document.addEventListener("keydown", (e) => {
+  if (rfOv.hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); closeRF(); return; }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#rfOk").click(); return; }   /* Ctrl+Enter = Xác nhận */
+  if (e.key !== "Tab") return;                                                       /* giữ Tab trong hộp thoại */
+  const f = $$("button, textarea, input[name=rfDT]:checked", rf).filter((x) => !x.disabled && x.offsetParent);
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+});
+
+/* Dòng báo lỗi theo UI KIT: icon alert 14px + chữ danger-ink */
+$$(".ff .field-error, .sec-error").forEach((e) => e.insertAdjacentHTML("afterbegin", icon("alert", 14)));
+setVal($("#f_canBo"), OPTIONS.canBo[0]);
+setVal($("#f_gioTN"), NOW_TIME);
+setVal($("#f_ngayTN"), TODAY_ISO);
+$("#f_ngayTN").max = TODAY_ISO;
+setVal($("#f_kgm"), "Không");
+setVal($("#f_dlxh"), "Không");
+renderAllGrids();
+setTab(0); updateNav();
+renderMenu();
+try { setCollapsed(localStorage.getItem("sb-collapsed") === "1"); } catch (e) { setCollapsed(false); }
+dirty = false;
+</script>
+</body>
+</html>
