@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/dashboard-vai-tro.css" />
-<script>/* chế độ tối: áp trước khi vẽ để không nháy trắng */try{var t=localStorage.getItem("c01-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
+<script>/* mặc định mở lên là nền sáng; chế độ tối chỉ giữ khi tải lại trong cùng tab (sessionStorage) – áp trước khi vẽ để không nháy */try{localStorage.removeItem("c01-theme");if(sessionStorage.getItem("c01-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
 </head>
 <body data-page="dashboard">
 <!-- Gradient dùng chung cho biểu đồ SVG (màu lấy từ biến --g?-a/--g?-b, đổi theo chế độ sáng / tối) -->
@@ -307,7 +307,7 @@ const WGROUPS = ['Tổng hợp & cảnh báo','N1 Nguồn tin','N2 Vụ án','N3
 const L = (w,x,y,ww,hh)=>({w,x,y,ww,hh});
 const BASE = {
   'P-VM':{ name:'Vĩ mô – Lãnh đạo', desc:'Thống kê, biến động, cơ cấu và nơi cần chỉ đạo. 3 tầng: Hiện trạng → Xu hướng → Hành động.',
-    layout:[L('trend',0,0,8,4),L('kpi_n1',8,0,4,4),L('directives',0,4,4,3),L('kpi_n2',4,4,4,3),L('kpi_n3',8,4,4,3),L('nt_journey',0,7,6,4),L('journey',6,7,6,4),L('hotspots',0,11,8,4),L('sev',8,11,4,4)] },
+    layout:[L('trend',0,0,8,4),L('kpi_n1',8,0,4,4),L('kpi_n2',0,4,4,3),L('kpi_n3',4,4,4,3),L('directives',8,4,4,3),L('nt_journey',0,7,6,4),L('journey',6,7,6,4),L('hotspots',0,11,8,4),L('sev',8,11,4,4)] },
   'P-VP':{ name:'Vĩ mô – Văn phòng thường trực', desc:'Thống kê và danh sách để đôn đốc; nhấn mạnh liên ngành, hồ sơ và rủi ro thời hạn.',
     layout:[L('kpi_n1',0,0,3,3),L('kpi_n2',3,0,3,3),L('kpi_n3',6,0,3,3),L('records',9,0,3,3),
             L('journey',0,3,4,4),L('interagency',4,3,4,4),L('trend',8,3,4,4),
@@ -726,17 +726,18 @@ function statusPill(c){
 }
 
 R.directives = ctx => {
-  const x = ctx.d.dir, sz = Math.max(56, Math.min(84, ctx.ph-70)), r = sz/2-6, C = 2*Math.PI*r;
-  return `<div class="kpi">
-    <div class="ring"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="hit" ${dd({ind:'dir',seg:'rate'})} ${tip(`<b>${p1(x.rate)}%</b> chỉ đạo đã có phản hồi<div class="k">Kỳ trước: ${p1(x.ratePrev)}%</div>`)}>
-      <circle cx="${sz/2}" cy="${sz/2}" r="${r}" stroke="#eef1ef" stroke-width="8" fill="none"/>
-      <circle cx="${sz/2}" cy="${sz/2}" r="${r}" stroke="var(--brand-500)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C*x.rate/100} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/>
-      <text x="${sz/2}" y="${sz/2+4}" text-anchor="middle" font-size="${sz/5}" font-weight="700" fill="#111111">${Math.round(x.rate)}%</text></svg>
-      <div><div style="font-size:11.5px;color:var(--ink-3)">đã phản hồi</div>${ctx.macro?ptDelta(x.rate,x.ratePrev,'good-up','so kỳ trước'):''}
-        <div class="lnk" style="margin-top:4px;cursor:pointer" ${dd({ind:'dir',seg:'phat'})}><b class="num" style="font-size:18px">${fmt(x.phat)}</b> <span style="color:var(--ink-3);font-size:11.5px">chỉ đạo đã phát</span></div></div></div>
-    <div class="legs" style="grid-template-columns:1fr 1fr">
-      <div class="leg warn" style="--c:var(--warn)" ${dd({ind:'dir',seg:'sap'})}><div class="l"><span class="ellip">Sắp đến hạn báo cáo</span></div><div class="n num">${fmt(x.sap)}</div></div>
-      <div class="leg crit" style="--c:var(--crit)" ${dd({ind:'dir',seg:'qua'})}><div class="l"><span class="ellip">Quá hạn chưa phản hồi</span></div><div class="n num">${fmt(x.qua)}</div></div></div>
+  /* bố cục: [vòng tỷ lệ + chú thích] căn giữa theo chiều dọc ở phần trên; 2 số việc nằm dưới, ngăn bằng đường kẻ */
+  const x = ctx.d.dir, sz = Math.max(60, Math.min(96, ctx.ph-84)), sw = Math.round(sz/10), r = sz/2-sw/2-1, C = 2*Math.PI*r;
+  return `<div class="kpi dir">
+    <div class="dir-top"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="hit" ${dd({ind:'dir',seg:'rate'})} ${tip(`<b>${p1(x.rate)}%</b> chỉ đạo đã có phản hồi<div class="k">Kỳ trước: ${p1(x.ratePrev)}%</div>`)}>
+      <circle cx="${sz/2}" cy="${sz/2}" r="${r}" stroke="#eef1ef" stroke-width="${sw}" fill="none"/>
+      <circle cx="${sz/2}" cy="${sz/2}" r="${r}" stroke="var(--brand-500)" stroke-width="${sw}" fill="none" stroke-linecap="round" stroke-dasharray="${C*x.rate/100} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/>
+      <text x="${sz/2}" y="${sz/2}" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(sz/4.6)}" font-weight="700" fill="#111111">${Math.round(x.rate)}%</text></svg>
+      <div class="dir-info"><div class="dir-cap">Tỷ lệ đã phản hồi</div>${ctx.macro?`<div class="dir-dl">${ptDelta(x.rate,x.ratePrev,'good-up','so kỳ trước')}</div>`:''}
+        <div class="dir-phat lnk" ${dd({ind:'dir',seg:'phat'})}><b class="num">${fmt(x.phat)}</b><span>chỉ đạo đã phát</span></div></div></div>
+    <div class="dir-stats">
+      <div class="dir-s warn" ${dd({ind:'dir',seg:'sap'})}><span class="l" title="Sắp đến hạn báo cáo">Sắp đến hạn báo cáo</span><b class="n num">${fmt(x.sap)}</b></div>
+      <div class="dir-s crit" ${dd({ind:'dir',seg:'qua'})}><span class="l" title="Quá hạn chưa phản hồi">Quá hạn chưa phản hồi</span><b class="n num">${fmt(x.qua)}</b></div></div>
   </div>`;
 };
 
@@ -4265,8 +4266,13 @@ window.addEventListener('resize', locPopDong);
     const itemHtml = (it, gi, ii, child) => {
       const lead = it.icon ? sicon(it.icon, 17) : child && it.active ? `<span class="dot live"></span>` : "";
       const right = it.pill ? `<span class="sb-pill">${it.pill}</span>` : "";
-      return `<a href="${it.href || "#"}" class="sb-item${it.active ? " active" : ""}" data-label="${escS(it.label)}"${child ? "" : ` data-gi="${gi}" data-ii="${ii}"`}${it.active ? ' aria-current="page"' : ""}>${lead}<span class="lbl">${escS(it.label)}</span>${right}</a>`;
+      const caret = it.children && !child ? `<span class="sb-caret">${sicon("chevDown", 14)}</span>` : "";
+      const exp = it.children && !child ? ` aria-expanded="${!(it.closed && !fq)}"` : "";
+      return `<a href="${it.href || "#"}" class="sb-item${it.active ? " active" : ""}" data-label="${escS(it.label)}"${child ? "" : ` data-gi="${gi}" data-ii="${ii}"`}${it.active ? ' aria-current="page"' : ""}${exp}>${lead}<span class="lbl">${escS(it.label)}</span>${right}${caret}</a>`;
     };
+    const groupHtml = (it, gi) => it.children
+      ? `<div class="sb-group${it.closed && !fq ? " closed" : ""}">${itemHtml(it, gi, MENU[gi].items.indexOf(it))}<div class="sb-tree">${it.children.map((c) => itemHtml(c, gi, 0, true)).join("")}</div></div>`
+      : itemHtml(it, gi, MENU[gi].items.indexOf(it));
     const html = MENU.map((g, gi) => {
       const match = (it) => !fq || normS(it.label).includes(fq) || normS(g.title).includes(fq) || (it.children || []).some((c) => normS(c.label).includes(fq));
       const items = g.items.filter(match);
@@ -4274,7 +4280,7 @@ window.addEventListener('resize', locPopDong);
       const open = !(g.closed && !fq);
       return `<div class="sb-sec${open ? "" : " closed"}" data-g="${gi}">
         <button class="sb-sec-head" aria-expanded="${open}"><span class="label">${escS(g.title)}</span>${sicon("chevDown", 14)}</button>
-        <div class="sb-items">${items.map((it) => itemHtml(it, gi, g.items.indexOf(it)) + (it.children ? `<div class="sb-tree">${it.children.map((c) => itemHtml(c, gi, 0, true)).join("")}</div>` : "")).join("")}</div></div>`;
+        <div class="sb-items">${items.map((it) => groupHtml(it, gi)).join("")}</div></div>`;
     }).join("");
     q("#sbNav").innerHTML = html || `<div class="sb-empty">Không tìm thấy chức năng phù hợp.</div>`;
   }
@@ -4304,9 +4310,21 @@ window.addEventListener('resize', locPopDong);
     if (head) { const s = head.parentElement, gi = +s.dataset.g; MENU[gi].closed = !MENU[gi].closed; s.classList.toggle("closed", MENU[gi].closed); head.setAttribute("aria-expanded", String(!MENU[gi].closed)); return; }
     const item = e.target.closest(".sb-item"); if (!item) return;
     e.preventDefault();
-    if (item.dataset.gi && sidebar.classList.contains("collapsed") && MENU[item.dataset.gi].items[item.dataset.ii].children) { showFly(item); return; }
+    const parent = item.dataset.gi ? MENU[item.dataset.gi].items[item.dataset.ii] : null;
+    if (parent && parent.children) {
+      if (sidebar.classList.contains("collapsed")) { showFly(item); return; }
+      toggleGroup(item, parent); return;
+    }
     openMenuItem(item);
   });
+  /* Đóng/mở menu con (nhớ trạng thái giữa các trang) */
+  function toggleGroup(item, parent) {
+    parent.closed = !parent.closed;
+    item.parentElement.classList.toggle("closed", parent.closed);
+    item.setAttribute("aria-expanded", String(!parent.closed));
+    try { localStorage.setItem("sb-tree-" + parent.label, parent.closed ? "1" : "0"); } catch (e) {}
+  }
+  MENU.forEach((g) => g.items.forEach((it) => { if (it.children) try { it.closed = localStorage.getItem("sb-tree-" + it.label) === "1"; } catch (e) {} }));
   function openMenuItem(item) {
     if (item.classList.contains("active")) { try { if (S9.view !== "dash") setView("dash"); } catch (e) {} return; }
     const href = item.getAttribute("href");
@@ -4847,7 +4865,7 @@ window.addEventListener('resize', locPopDong);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
   fitSoon();
 
-  /* chế độ sáng / tối: lớp .dark trên <html> (đã áp sớm trong <head>), nhớ lựa chọn trong localStorage */
+  /* chế độ sáng / tối: lớp .dark trên <html> (đã áp sớm trong <head>); mặc định sáng, lựa chọn chỉ nhớ trong tab hiện tại */
   const themeBtn = q("#themeBtn");
   const themeSync = () => { const on = document.documentElement.classList.contains("dark"), t = on ? "Chế độ sáng" : "Chế độ tối";
     if (themeBtn) { themeBtn.setAttribute("aria-pressed", String(on)); themeBtn.setAttribute("aria-label", t); themeBtn.title = t; } };
@@ -4855,7 +4873,7 @@ window.addEventListener('resize', locPopDong);
     const on = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.add("th-swap");
     document.documentElement.classList.toggle("dark", on);
-    try { localStorage.setItem("c01-theme", on ? "dark" : "light"); } catch (e) {}
+    try { sessionStorage.setItem("c01-theme", on ? "dark" : "light"); } catch (e) {}
     themeSync();
     setTimeout(() => document.documentElement.classList.remove("th-swap"), 320);
   });

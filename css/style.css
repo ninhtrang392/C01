@@ -101,6 +101,13 @@ button { cursor: pointer; }
 .sb-tree .sb-item { height: 34px; color: rgba(255,255,255,.8); }
 .sb-tree .sb-item.active { color: var(--primary); }
 .sb-item.parent-active, .sb-item.parent-active > .ic { color: #FAD633; }
+/* Đóng/mở menu con */
+.sb-item .sb-caret { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-right: -4px; border-radius: 6px; color: rgba(255,255,255,.7); transition: transform .2s ease, background .15s; }
+.sb-item .sb-caret .ic { color: inherit; }
+.sb-item:hover .sb-caret { color: #fff; background: rgba(255,255,255,.08); }
+.sb-group.closed .sb-caret { transform: rotate(-90deg); }
+.sb-group.closed .sb-tree { display: none; }
+.collapsed .sb-caret { display: none; }
 .sb-empty { padding: 16px 12px; color: rgba(255,255,255,.6); font-size: 13px; }
 
 /* collapsed rail – chỉ icon, hover hiện popup bên phải */

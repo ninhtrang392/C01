@@ -606,8 +606,13 @@ function renderMenu(filter = "") {
   const itemHtml = (it, gi, ii, child) => {
     const lead = it.icon ? icon(it.icon, 17) : child && it.active ? `<span class="dot live"></span>` : "";
     const right = it.pill ? `<span class="sb-pill">${it.pill}</span>` : "";
-    return `<a href="${it.href || "#"}" class="sb-item${it.active ? " active" : ""}${(it.children || []).some((c) => c.active) ? " parent-active" : ""}" data-label="${esc(it.label)}"${child ? "" : ` data-gi="${gi}" data-ii="${ii}"`}>${lead}<span class="lbl">${esc(it.label)}</span>${right}</a>`;
+    const caret = it.children && !child ? `<span class="sb-caret">${icon("chevDown", 14)}</span>` : "";
+    const exp = it.children && !child ? ` aria-expanded="${!(it.closed && !q)}"` : "";
+    return `<a href="${it.href || "#"}" class="sb-item${it.active ? " active" : ""}${(it.children || []).some((c) => c.active) ? " parent-active" : ""}" data-label="${esc(it.label)}"${child ? "" : ` data-gi="${gi}" data-ii="${ii}"`}${exp}>${lead}<span class="lbl">${esc(it.label)}</span>${right}${caret}</a>`;
   };
+  const groupHtml = (it, gi) => it.children
+    ? `<div class="sb-group${it.closed && !q ? " closed" : ""}">${itemHtml(it, gi, MENU[gi].items.indexOf(it))}<div class="sb-tree">${it.children.map((c) => itemHtml(c, gi, 0, true)).join("")}</div></div>`
+    : itemHtml(it, gi, MENU[gi].items.indexOf(it));
   const html = MENU.map((g, gi) => {
     const match = (it) => !q || norm(it.label).includes(q) || norm(g.title).includes(q) || (it.children || []).some((c) => norm(c.label).includes(q));
     const items = g.items.filter(match);
@@ -615,7 +620,7 @@ function renderMenu(filter = "") {
     const open = !(g.closed && !q);
     return `<div class="sb-sec${open ? "" : " closed"}" data-g="${gi}">
       <button class="sb-sec-head" aria-expanded="${open}"><span class="label">${esc(g.title)}</span>${icon("chevDown", 14)}</button>
-      <div class="sb-items">${items.map((it) => itemHtml(it, gi, g.items.indexOf(it)) + (it.children ? `<div class="sb-tree">${it.children.map((c) => itemHtml(c, gi, 0, true)).join("")}</div>` : "")).join("")}</div></div>`;
+      <div class="sb-items">${items.map((it) => groupHtml(it, gi)).join("")}</div></div>`;
   }).join("");
   $("#sbNav").innerHTML = html || `<div class="sb-empty">Không tìm thấy chức năng phù hợp.</div>`;
 }
@@ -638,9 +643,21 @@ $("#sbNav").addEventListener("click", (e) => {
   if (head) { const s = head.parentElement, gi = +s.dataset.g; MENU[gi].closed = !MENU[gi].closed; s.classList.toggle("closed", MENU[gi].closed); head.setAttribute("aria-expanded", String(!MENU[gi].closed)); return; }
   const item = e.target.closest(".sb-item"); if (!item) return;
   e.preventDefault();
-  if (item.dataset.gi && sidebar.classList.contains("collapsed") && MENU[item.dataset.gi].items[item.dataset.ii].children) { showFly(item); return; }
+  const parent = item.dataset.gi ? MENU[item.dataset.gi].items[item.dataset.ii] : null;
+  if (parent && parent.children) {
+    if (sidebar.classList.contains("collapsed")) { showFly(item); return; }
+    toggleGroup(item, parent); return;
+  }
   openMenuItem(item);
 });
+/* Đóng/mở menu con (nhớ trạng thái giữa các trang) */
+function toggleGroup(item, parent) {
+  parent.closed = !parent.closed;
+  item.parentElement.classList.toggle("closed", parent.closed);
+  item.setAttribute("aria-expanded", String(!parent.closed));
+  try { localStorage.setItem("sb-tree-" + parent.label, parent.closed ? "1" : "0"); } catch (e) {}
+}
+MENU.forEach((g) => g.items.forEach((it) => { if (it.children) try { it.closed = localStorage.getItem("sb-tree-" + it.label) === "1"; } catch (e) {} }));
 function openMenuItem(item) {
   const href = item.getAttribute("href");
   if (href && href !== "#") { leave(href); return; }
