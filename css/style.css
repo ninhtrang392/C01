@@ -281,7 +281,7 @@ button { cursor: pointer; }
 .filter-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
 .field { position: relative; min-width: 0; }
-.control { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0 12px; color: var(--text); outline: none; font-size: 13.5px; transition: border-color .15s, box-shadow .15s; }
+.control { width: 100%; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0 12px; color: var(--text); outline: none; font-size: 13.5px; transition: border-color .15s, box-shadow .15s; }
 .control::placeholder { color: var(--text-3); }
 .control:hover { border-color: var(--line-strong); }
 .control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,76,65,.12); }
@@ -890,7 +890,7 @@ body[data-bg="white"] #listCard { border-color: transparent; }
 .tm-itable tbody tr.sel { background: #F5F9F8; }
 .tm-itable .c-ck { width: 44px; padding: 0; text-align: center; }
 .tm-itable .c-no { width: 44px; padding: 0 8px; text-align: center; color: var(--k-n600); }
-.tm-itable .c-del { width: 56px; padding: 0; text-align: center; }
+.tm-itable .c-del { width: 76px; padding: 0 8px; text-align: center; }
 .tm-itable .c-ck .tm-ck { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 0; vertical-align: middle; border: 1px solid var(--k-n300); border-radius: 4px; background: #fff center / 18px no-repeat; cursor: pointer; }
 .tm-itable .c-ck .tm-ck:hover { border-color: var(--k-n400); }
 .tm-itable .c-ck .tm-ck:checked { background-color: var(--k-info); border-color: var(--k-info); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none'%3E%3Cpath d='M4 9L7.5 12.5L14 5.5' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -1026,46 +1026,86 @@ body[data-bg="white"] #listCard { border-color: transparent; }
   .pm-foot .tm-note { display: none; }
 }
 
-/* ===== UI KIT Input/Select (2026-12-08): nhãn nằm trên đường viền trên, ô cao 36px, chữ 13px ===== */
-/* Áp dụng cho ô input/select có nhãn (.ff, .pf); textarea giữ nhãn phía trên như cũ */
-.ff:has(> input.control, > select.control), .pf:has(> input.control, > select.control) { padding-top: 8px; }
-.ff:has(> input.control, > select.control) > label, .pf:has(> input.control, > select.control) > label {
-  position: absolute; top: 0; left: 8px; z-index: 1; display: block;
-  max-width: calc(100% - 16px); padding: 0 4px; background: var(--k-n50);
-  font-size: 11px; font-weight: 400; line-height: 16px; color: var(--k-n600);
+/* ===== UI KIT Input/Select: nhãn phía trên ô nhập, ô gọn 30px, padding & gap ngắn; chữ form 12px, chữ/placeholder trong ô nhập 13px ===== */
+.ff, .pf { gap: 3px; }
+.ff > label, .pf > label {
+  position: static; order: -1; display: flex; align-items: center; gap: 3px;
+  max-width: 100%; padding: 0; background: none;
+  font-size: 12px; font-weight: 500; line-height: 16px; color: var(--k-n800);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.ff:has(> input.control, > select.control) > label .req, .pf:has(> input.control, > select.control) > label .req { margin-left: 2px; }
-.ff:has(> .control:disabled) > label, .pf:has(> .control:disabled) > label { color: var(--k-n400); background: var(--k-n50); }
-.tm-form input.control, .tm-form select.control, .pm input.control, .pm select.control { height: 36px; font-size: 13px; }
-.ff-ic > .ic { top: 18px; }   /* 8px + (36 − 16) / 2 */
+.ff > label .req, .pf > label .req { color: var(--k-danger-ink); margin-left: 1px; }
+.ff:has(> .control:disabled) > label, .pf:has(> .control:disabled) > label { color: var(--k-n500); background: none; }
+.tm-form input.control, .tm-form select.control,
+.pm input.control, .pm select.control {
+  height: 30px; padding: 0 8px; border: 1px solid var(--k-n300); border-radius: 7px;
+  background-color: var(--k-n50); color: var(--k-n800); font-size: 13px; line-height: 18px;
+}
+.tm-form .control::placeholder, .pm .control::placeholder { font-size: 13px; }
+.tm-form select.control, .pm select.control {
+  padding-right: 26px; background-position: right 7px center;
+}
+.tm-form textarea.control, .pm textarea.control {
+  padding: 5px 8px; border-color: var(--k-n300); border-radius: 7px;
+  font-size: 13px; line-height: 18px;
+}
+.ff-ic > .control, .pf-ic > .control { padding-right: 28px; }
+.ff-ic > .ic { right: 7px; top: 26px; }   /* 16px label + 3px gap + (30 − 16) / 2 */
+.pf-ic > .ic { right: 7px; bottom: 7px; } /* (30 − 16) / 2 */
+.tm-row > .ck, .tm-row > .tm-to { height: 30px; }
+.pm-copy { width: 30px; height: 30px; }
+.tm-panes .tm-grid, .tm-panes .dd-grid { gap: 8px 10px; }
+.tm-panes .tm-row { gap: 8px 10px; }
+.pm-grid6 { gap: 8px 10px; }
+.pm-body { gap: 10px; padding: 14px 16px 16px; }
+.pm-grp-b { padding: 10px 14px 12px; }
+.tm-filecell { min-height: 30px; padding: 0 4px 0 8px; font-size: 12px; }
+
+/* Đồng bộ cỡ chữ toàn trang Thêm mới tin báo (và các popup) xuống 12px */
+.tm-form .tm-sec-head .tm-sec-title { font-size: 13px; line-height: 18px; }
+.tm-form .btn, .tm-modal .btn, .pm .btn, .rf .btn { height: 30px; padding: 0 10px; gap: 6px; font-size: 12px; line-height: 16px; }
+.tm-form .btn.btn-xs { height: 24px; padding: 0 8px; font-size: 12px; }
+.tm-form .ck, .pm .ck, .tm-sec-head .ck { font-size: 12px; line-height: 18px; gap: 6px; }
+.tm-form .tm-to, .tm-form .tm-note, .pm .tm-note, .tm-form .tm-badge, .tm-form .tm-count,
+.tm-form .field-error, .tm-form .sec-error, .tm-form .dd-err, .tm-form .tm-ppl-err,
+.tm-itable th, .tm-itable td, .tm-table th, .tm-table td,
+.pl-grp-t, .pl-rf-t, .pm-hint, .pm-grp-note, .pm-old, .pm-addr-h, .pm-addr-t, .pm-prev,
+.om-lbl, .om-rd, .rf-desc, .rf-err, .tm-nav-item, .tm-modal .field-label, .tm-modal .field-error {
+  font-size: 12px;
+  line-height: 17px;
+}
+.pm-tgl, .pm-gt { font-size: 13px; line-height: 18px; }
 
 /* ===== Form Thêm mới (2026-12-08): bỏ khung từng mục, chỉ ngăn cách bằng 1 đường kẻ; thu gọn khoảng cách để ít phải cuộn ===== */
-.tm-panes { gap: 0; padding: 0 20px; }
+.tm-content { padding: 12px 12px 0; }
+.tm-cards { gap: 8px; }
+.tm-layout { border-radius: 8px; }
+.tm-panes { gap: 0; padding: 0 14px 8px; }
 .tm-panes > .tm-sec { background: none; border: 0; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--k-n200); scroll-margin-top: 0; overflow: visible; }
 .tm-panes > .tm-sec:last-child { border-bottom: 0; }
 .tm-panes > .tm-sec.invalid { border-color: var(--k-n200); }
-.tm-panes .tm-sec-head { min-height: 0; padding: 12px 0 8px; background: none; border: 0; border-radius: 0; }
-.tm-panes .tm-sec-body { padding: 4px 0 14px; gap: 12px; }
+/* Đồng bộ khoảng cách trên/dưới mọi đường kẻ ngăn cách mục đều bằng 8px */
+.tm-panes .tm-sec-head { min-height: 0; padding: 8px 0 6px; background: none; border: 0; border-radius: 0; }
+.tm-panes .tm-sec-body { padding: 2px 0 8px; gap: 8px; }
 .tm-panes .tm-sec-grid > .tm-sec-body { border-bottom: 0; }
-.tm-panes .tm-row { row-gap: 12px; }
-.tm-panes .tm-sec-head .btn { height: 32px; }
-/* Bảng trong mục: giữ đường kẻ, không khung bo góc */
-.tm-panes .tm-itable { margin-bottom: 14px; border-top: 1px solid var(--k-n200); border-bottom: 1px solid var(--k-n200); }
-.tm-panes .tm-itable th { background: var(--k-n100); padding-top: 8px; padding-bottom: 8px; }
-.tm-panes .tm-itable td { padding-top: 6px; padding-bottom: 6px; }
-.tm-panes .tm-itable tr.tm-empty td { height: 40px; padding: 8px 12px; }
-.tm-panes .pl-list { padding: 0 0 14px; gap: 12px; }
-.tm-panes .ff-area > textarea.control { height: 96px; }
-.tm-panes .tm-count { margin-top: -6px; }
-.tm-panes > #secPpl .tm-sec-head { padding: 10px 0; }
-.tm-panes #tbl-dd td, .tm-panes #tbl-ppl td { height: 36px; }
-.tm-panes .tm-ppl-err { padding: 0 0 12px; }
-.tm-panes > .tm-sec > .tm-itable { border-bottom: 0; margin-bottom: 0; }   /* bảng luôn nằm cuối mục: đường kẻ của mục thay cho viền dưới */
-/* Mọi nút "Thêm" trong form/popup cùng 1 kiểu: nền xanh lá (btn-k-add), cao 32px, icon 16px */
-.tm-form .btn.btn-k-add, .pm .btn.btn-k-add { height: 32px; padding: 0 14px; gap: 8px; font-size: 13px; font-weight: 600; border-radius: 8px; }
-#ddAdd { margin-bottom: 2px; }   /* căn giữa theo ô nhập 36px cùng hàng */
-/* Bộ đếm ký tự nằm trong ô textarea, góc dưới bên phải (cạnh nút kéo giãn) */
-.ff-area > textarea.control { padding-bottom: 28px; }
-.tm-panes .ff-area > .tm-count, .ff-area > .tm-count { align-self: flex-end; position: relative; z-index: 1; margin: -30px 22px 0 0; font-size: 12px; line-height: 18px; color: var(--k-n500); pointer-events: none; }
+.tm-panes .tm-row { row-gap: 8px; }
+.tm-panes .tm-sec-head .btn { height: 30px; }
+/* Bảng trong mục: bo góc 7px như input, có đủ stroke 4 cạnh (gồm 2 cạnh bên) */
+.tm-panes .tm-itable, .tm-panes > .tm-sec > .tm-itable { margin-bottom: 8px; border: 1px solid var(--k-n300); border-radius: 7px; overflow-x: auto; background: #fff; }
+.tm-panes .tm-itable th { background: var(--k-n100); padding: 6px 8px; }
+.tm-panes .tm-itable td { padding: 5px 8px; }
+.tm-panes .tm-itable tr.tm-empty td { height: 34px; padding: 6px 8px; }
+.tm-panes .pl-list { padding: 0 0 8px; gap: 8px; }
+.tm-panes .ff-area > textarea.control { height: 60px; min-height: 48px; }   /* Nội dung tin báo: thấp gọn, vẫn kéo giãn được */
+.tm-panes > #secPpl .tm-sec-head { padding: 8px 0; }
+.tm-panes #tbl-dd td, .tm-panes #tbl-ppl td, .tm-panes #tbl-toi td, .tm-panes #tbl-tl td, .tm-panes #tbl-kgm td { height: 32px; }
+.tm-panes .tm-ppl-err { padding: 0 0 8px; }
+/* Mọi nút "Thêm" trong form/popup cùng 1 kiểu: nền xanh lá (btn-k-add), cao 30px, icon 16px */
+.tm-form .btn.btn-k-add, .pm .btn.btn-k-add { height: 30px; padding: 0 10px; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 7px; }
+.tm-cards > .tm-foot { margin: 0 -12px; padding: 8px 14px; }
+#ddAdd { margin-bottom: 0; }   /* căn thẳng hàng với ô nhập 30px cùng hàng */
+/* Bộ đếm ký tự nằm trong ô textarea, góc dưới bên phải (không kéo thụt chiều cao khung) */
+.ff-area > textarea.control { padding-bottom: 24px; }
+.tm-panes .ff-area > .tm-count, .ff-area > .tm-count { position: absolute; right: 22px; bottom: 6px; z-index: 1; margin: 0; font-size: 11.5px; line-height: 16px; color: var(--k-n500); pointer-events: none; }
+.ff-area.invalid > .tm-count { bottom: 26px; }
 .ff-area > .tm-count + .field-error { margin-top: 4px; }

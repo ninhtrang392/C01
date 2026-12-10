@@ -11,28 +11,55 @@
 <style>
   .tm-nav[hidden] { display: none !important; }   /* bỏ thanh tab mục ở đầu form */
   /* Mục 4: giờ, ngày và 4 checkbox chung 1 hàng */
-  #secDD .tm-row .w-time { flex: 0 1 112px; }
-  #secDD .tm-row .w-date { flex: 0 1 150px; }
-  #secDD .tm-row { column-gap: 12px; }
+  #secDD .tm-row .w-time, #secDD .tm-row .w-date { flex: 0 1 calc((100% - 70px) / 8); }   /* Giờ, Ngày = 1 cột của lưới 8 cột → thẳng mép với các mục khác */
+  #secDD .tm-row { column-gap: 10px; }
   #secDD .tm-row > .ck { gap: 8px; }
   #secDD .tm-row > .ck + .ck { margin-left: 4px; }
   /* Mục 4: vùng nhập luôn hiển thị phía trên bảng → bấm Thêm → thêm dòng vào danh sách bên dưới */
   #secDD .tm-row { margin: 0; }
   #secDD .dd-cks { gap: 8px 28px; }
   #secDD .dd-cks > .ck { height: 24px; }
-  /* Nút Thêm nằm cùng hàng, ngay sau ô Mã định danh địa chỉ */
-  .dd-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; align-items: end; gap: 14px 12px; }
-  .dd-btns { display: flex; gap: 8px; }
+  /* Lưới chung căn đều từ trên xuống dưới: 8 cột bằng nhau, khoảng cách 10px → mép cột 1/4, 1/2, 3/4 trùng với lưới 4 cột của Mục 1.
+     Mục 3, 4, 6, 7 dùng chung; ô cuối + nút Thêm gói trong .fbtn (ô giãn, nút bám phải) nên nút không làm lệch cột. */
+  .g8 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; gap: 8px 10px; }
+  .g8 > .sp1 { grid-column: span 1; } .g8 > .sp2 { grid-column: span 2; } .g8 > .sp3 { grid-column: span 3; } .g8 > .sp4 { grid-column: span 4; } .g8 > .sp5 { grid-column: span 5; } .g8 > .sp6 { grid-column: span 6; } .g8 > .sp8 { grid-column: span 8; }
+  .fbtn { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }
+  .fbtn > .ff, .fbtn > .pf { flex: 1 1 auto; min-width: 0; }
+  .fbtn > .dd-btns { flex: none; }
+  /* Mục 3: ô "Chưa rõ hành vi" nằm ngay sau tiêu đề */
+  .tm-head-left { justify-content: flex-start; }
+  .tm-head-left .tm-actions { margin-left: 8px !important; }
+  /* Mục 7: hàng 1 (1 dòng) = Không gian mạng | Dư luận (mỗi ô 1/8) | Hình thức | Thông qua dạng | Tên (mỗi ô 1/4); hàng 2 = Ghi chú (giãn hết) + nút Thêm.
+     Chưa chọn "Có": chỉ 2 ô đầu, mỗi ô nửa hàng. */
+  .kgm-line > .ff:nth-child(-n+2) { grid-column: span 4; }
+  .kgm-line.on > .ff:nth-child(-n+2) { grid-column: span 1; }
+  .kgm-line > .kgm-x { grid-column: span 2; }
+  .kgm-line > .kgm-x[hidden] { display: none; }
+  .kgm-row2 { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px 10px; }
+  .kgm-x > label, #kgmExtra .ff > label, #pm .pm-top-row .pf > label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* chỉ hiện placeholder như ảnh */
+  #kgmExtra { display: flex; flex-direction: column; gap: 8px; }
+  #kgmExtra[hidden] { display: none; }
+  .dd-btns { display: flex; gap: 6px; }
   .dd-btns .btn { min-width: 72px; justify-content: center; }
-  @media (max-width: 1180px) { .dd-grid { grid-template-columns: 1fr 1fr; } .dd-grid > .s2 { grid-column: span 2; } .dd-btns { grid-column: span 2; justify-content: flex-end; } }
-  #ddInput .dd-err { margin: 0; }
-  #tbl-dd tr.sel td { background: #F5F9F8; }
-  .dd-err:not([hidden]) { display: flex; align-items: center; gap: 6px; margin-top: -6px; font-size: 12.5px; line-height: 18px; color: var(--k-danger-ink); }
+  @media (max-width: 1180px) {
+    /* Màn hẹp: lưới 4 cột (vẫn trùng mép với Mục 1) */
+    .g8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .g8 > .sp1 { grid-column: span 1; } .g8 > .sp2, .g8 > .sp3 { grid-column: span 2; } .g8 > .sp4 { grid-column: span 4; } .g8 > .sp5, .g8 > .sp6, .g8 > .sp8 { grid-column: span 4; }
+    .kgm-line.on > .ff:nth-child(-n+2) { grid-column: span 1; }
+    .kgm-line > .ff:nth-child(-n+2) { grid-column: span 2; }
+    .kgm-line > .kgm-x:nth-child(5) { grid-column: span 4; }
+  }
+  #ddInput .dd-err, #toiInput .dd-err, #tlInput .dd-err, #kgmInput .dd-err { margin: 0; }
+  #tbl-dd tr.sel td, #tbl-toi tr.sel td, #tbl-kgm tr.sel td { background: #F5F9F8; }
+  .dd-err:not([hidden]) { display: flex; align-items: center; gap: 6px; margin-top: -2px; font-size: 12px; line-height: 17px; color: var(--k-danger-ink); }
   .dd-err .ic { flex: none; }
-  #tbl-dd .c-act { width: 100px; padding: 0 8px; text-align: center; }
-  #tbl-dd td { height: 44px; }
-  /* Mục 2 chưa có dòng nào: ẩn bảng trống, thanh tiêu đề thành khung gọn */
+  #tbl-dd .c-act, #tbl-toi .c-act, #tbl-tl .c-act, #tbl-kgm .c-act { width: 92px; padding: 0 8px; text-align: center; }
+  #tbl-dd td, #tbl-toi td, #tbl-tl td, #tbl-kgm td { height: 32px; }
+  #secToi.off #toiInput { opacity: .5; pointer-events: none; }
+  /* Mục 2 chưa có dòng nào: ẩn bảng trống; khi có dữ liệu thì mỗi bảng con bo góc 7px */
+  #secPpl > #tbl-ppl { border: 0 !important; border-radius: 0 !important; overflow: visible !important; margin-bottom: 0 !important; }
   #secPpl.tm-noppl > .tm-sec-head { border-radius: 11px; }
+  .pl-blk { border: 1px solid var(--k-n300); border-radius: 7px; overflow: hidden; }
   /* Mục 2: danh sách theo từng loại (Đối tượng/ Người liên quan · Cơ quan, tổ chức · Từ chối cung cấp) */
   /* giữ style bảng chung của web (.tm-itable); mỗi loại là 1 bảng riêng có khung + tiêu đề nhỏ, cách nhau 16px */
   #tbl-ppl { overflow: visible; }
@@ -73,21 +100,173 @@
   /* Popup cơ quan, tổ chức: nhóm "Tư cách" (checkbox) và "Phân loại" (radio) */
   .pm-grid6 > .s4 { grid-column: span 4; }
   /* Hộp thoại "từ chối cung cấp thông tin": nhỏ, ở giữa màn hình */
-  .rf-overlay { align-items: center; justify-content: center; padding: 24px; }
-  .rf { width: min(560px, 100%); display: flex; flex-direction: column; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.18); overflow: hidden; animation: pmFade .2s ease; }
-  .rf-body { display: flex; flex-direction: column; gap: 14px; padding: 16px 24px 20px; }
-  .rf-desc { margin: 0; font-size: 13px; line-height: 19px; color: var(--k-n600); }
-  #rfLyDo { height: 96px; }
-  .rf-err { font-size: 12.5px; line-height: 18px; color: var(--k-danger-ink); }
-  .om-roles { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .om-lbl { font-size: 13px; font-weight: 500; line-height: 18px; color: var(--k-n800); }
-  .om-lbl .req { color: var(--k-danger-ink); margin-left: 4px; }
+  .rf-overlay { align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 41, .45); }
+  .rf { width: min(540px, 100%); display: flex; flex-direction: column; background: #fff; border-radius: 8px; box-shadow: 0 12px 32px rgba(15, 23, 41, .2); overflow: hidden; animation: pmFade .2s ease; }
+  .rf-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
+  .rf-desc { margin: 0; font-size: 12px; line-height: 17px; color: #687585; }
+  #rfLyDo { height: 84px; }
+  .rf-err { font-size: 12px; line-height: 17px; color: var(--k-danger-ink); }
+  #rf .rf-body .pf { gap: 6px; }   /* dãn nhãn "Lý do từ chối…" với ô nhập */
+  .om-roles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .om-lbl { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--k-n800); }
+  .om-lbl .req { color: var(--k-danger-ink); margin-left: 2px; }
   .om-roles.invalid .om-lbl { color: var(--k-danger-ink); }
-  .om-cks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; min-height: 36px; }
-  .om-radios { display: flex; flex-wrap: wrap; gap: 10px 32px; }
-  .om-rd { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 22px; color: var(--k-n700); cursor: pointer; }
-  #om textarea.control { height: 64px; }
+  .om-cks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-height: 30px; }
+  .om-radios { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .om-rd { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; color: #202a36; cursor: pointer; }
+  #om textarea.control { height: 58px; }
   #pmAddr { gap: 8px; }
+
+  /* ===== Chuẩn thiết kế layout chung cho các popup (#pm, #om trượt phải; #rf bung giữa) ===== */
+  #pmOverlay, #omOverlay { align-items: stretch; justify-content: flex-end; padding: 0; background: rgba(15, 23, 41, .45); }
+  #pm.pm-figma, #om.pm-figma { width: min(1360px, calc(100vw - 48px)); max-height: 100%; height: 100%; border-radius: 0; background: #fff; box-shadow: 0 20px 50px rgba(15, 23, 41, .2); }
+  #rf.pm-figma { width: min(540px, 100%); max-height: calc(100vh - 32px); height: auto; border-radius: 8px; }
+  .pm-figma .pm-head { height: 40px; padding: 0 14px; background: #fff; border-bottom: 1px solid var(--k-n200); }
+  .pm-figma .pm-head h2 { font-size: 15px; font-weight: 600; line-height: 20px; color: var(--k-primary); }
+  .pm-figma .pm-x { width: 28px; height: 28px; border-radius: 6px; color: var(--k-n600); }
+  .pm-figma .pm-x:hover { background: var(--k-n100); color: var(--k-n800); }
+  .pm-figma .pm-body { padding: 12px 16px; gap: 12px; }
+  .pm-figma .pm-foot { padding: 8px 14px; border-top: 1px solid var(--k-n200); justify-content: flex-end; gap: 8px; }
+  .pm-figma .pm-foot .btn { min-width: 72px; justify-content: center; }
+
+  /* Nút chuẩn đồng bộ với form Thêm mới tin báo */
+  .pm-figma .pm-btn-green { height: 30px; padding: 0 12px; gap: 6px; border-radius: 7px; border: 0; background: var(--k-primary); color: #fff; font-size: 12px; font-weight: 600; line-height: 16px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .pm-figma .pm-btn-green:hover { background: var(--k-primary-hover); }
+  .pm-figma .pm-btn-green:disabled { opacity: .55; cursor: not-allowed; }
+  .pm-figma .pm-btn-upload { height: 30px; padding: 0 12px; gap: 6px; border-radius: 7px; border: 0; background: transparent; color: var(--k-primary); font-size: 12px; font-weight: 600; line-height: 16px; display: inline-flex; align-items: center; justify-content: center; }
+  .pm-figma .pm-btn-upload:hover { background: var(--k-primary-soft); }
+
+  /* Fieldset thu/mở: tiêu đề nằm trực tiếp trên đường viền (stroke) trên */
+  .pm-figma .pm-fs { position: relative; margin-top: 8px; border: 1px solid #d0d0d0; border-radius: 8px; padding: 12px 10px 8px; display: flex; flex-direction: column; gap: 6px; background: #fff; min-width: 0; }
+  .pm-figma .pm-fs.closed { padding: 10px 12px; }
+  .pm-figma .pm-fs.closed > .pm-fs-b { display: none; }
+  .pm-figma .pm-fs-h { position: absolute; top: -10px; left: 10px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; width: auto; border: 0; background: #fff; text-align: left; cursor: pointer; }
+  .pm-figma .pm-fs-ic { display: none; }
+  .pm-figma .pm-fs-t { font-size: 13px; font-weight: 600; line-height: 18px; color: #1b524f; white-space: nowrap; }
+  .pm-figma .pm-fs-line { display: none; }
+  .pm-figma .pm-fs-b { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+  /* Input / Select / Textarea đồng bộ hoàn toàn với màn hình Thêm mới tin báo */
+  .pm-figma .pf { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 0; }
+  .pm-figma .pf > .control { height: 30px; padding: 0 8px; border: 1px solid var(--k-n300); border-radius: 7px; background-color: var(--k-n50); color: var(--k-n800); font-size: 13px; font-weight: 400; line-height: 18px; }
+  .pm-figma .pf > textarea.control { height: auto; min-height: 58px; padding: 5px 8px; line-height: 18px; }
+  .pm-figma .pf > .control::placeholder { color: var(--k-n500); font-weight: 400; font-size: 13px; }
+  .pm-figma .pf > select.control { padding-right: 26px; background-position: right 7px center; }
+  .pm-figma .pf > select.control.is-empty { color: var(--k-n500); font-weight: 400; }
+  .pm-figma .pf > .control:hover { border-color: var(--k-border-hover); }
+  .pm-figma .pf > .control:focus { border-color: var(--k-primary); box-shadow: 0 0 0 3px var(--k-ring); outline: none; }
+  .pm-figma .pf > .control:disabled { background-color: var(--k-n100); color: var(--k-n400); border-color: var(--k-n200); }
+  .pm-figma .pf.invalid > .control { border-color: var(--k-danger); }
+  .pm-figma .pf > label { position: static; order: -1; display: flex; align-items: center; gap: 3px; max-width: 100%; padding: 0; background: none; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--k-n800); opacity: 1; pointer-events: auto; }
+  .pm-figma .pf:has(> .control:disabled) > label { color: var(--k-n500); }
+  .pm-figma .pf > label .req { color: var(--k-danger-ink); margin-left: 1px; }
+  .pm-figma .pf-ic > .control { padding-right: 28px; }
+  .pm-figma .pf-ic > .ic { position: absolute; right: 7px; top: 25px; bottom: auto; transform: none; color: var(--k-n600); }
+
+  /* Lưới 12 cột thẳng hàng dùng chung cho #pm và #om */
+  .pm-figma .pm-top-row { padding-top: 0; }
+  .pm-figma .pm-person-fg { display: flex; gap: 12px; align-items: flex-start; width: 100%; }
+  .pm-figma .pm-photo { width: 3cm; aspect-ratio: 3 / 4; height: 4cm; min-height: 0; margin-top: 0; flex: none; background: #eef1f4; border: 1px dashed #d0d0d0; border-radius: 8px; gap: 8px; }
+  .pm-figma .pm-photo-ph { font-size: 12px; line-height: 17px; color: #687585; }
+  .pm-figma .pm-photo.has .pm-btn-upload { position: absolute; bottom: 8px; background: rgba(255, 255, 255, .92); }
+  .pm-figma .pm-info-fg { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pm-figma .pm-grp-note { margin: 0; font-size: 12px; font-weight: 400; line-height: 16px; color: #687585; }
+  .pm-figma .pm-frow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px 8px; align-items: end; padding-top: 0; width: 100%; }
+  .pm-figma .pm-frow > .c1 { grid-column: span 1; }
+  .pm-figma .pm-frow > .c2 { grid-column: span 2; }
+  .pm-figma .pm-frow > .c3 { grid-column: span 3; }
+  .pm-figma .pm-frow > .c4 { grid-column: span 4; }
+  .pm-figma .pm-frow > .c8 { grid-column: span 8; }
+  .pm-figma .pm-frow > .c9 { grid-column: span 9; }
+  .pm-figma .pm-frow > .c12 { grid-column: span 12; }
+  .pm-figma #pmLookup, .pm-figma #omLookup { width: 100%; padding: 0 8px; }
+
+  /* Nhóm Địa chỉ + Thông tin khác + Bảng địa chỉ gọn dùng chung cho #pm và #om */
+  .pm-figma .pm-mid-fg { display: flex; gap: 10px; align-items: flex-start; width: 100%; }
+  .pm-figma .pm-fs-addr { min-width: 0; gap: 4px; }
+  .pm-figma .pm-mid-fg > .pm-fs-addr { flex: 1; }
+  .pm-figma .pm-fs-addr > .pm-fs-b { gap: 5px; }
+  .pm-figma .pm-fs-other { width: 320px; flex: none; }
+  .pm-figma .pm-fs-other > .pm-fs-b { gap: 6px; }
+  .pm-figma .pm-fs-other .pm-frow { padding-top: 0; }
+  .pm-figma .pm-ck-fg { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; line-height: 16px; color: var(--k-n700); cursor: pointer; user-select: none; }
+  .pm-figma .pm-ck-fg input { width: 16px; height: 16px; border: 1px solid var(--k-n300); border-radius: 4px; }
+  .pm-figma .pm-ck-fg input:checked { background-color: var(--k-info); border-color: var(--k-info); }
+  .pm-figma #pmAddr, .pm-figma #omAddr { width: 100%; }
+  .pm-figma .pm-addr-tbl { border: 1px solid var(--k-n300); border-radius: 7px; overflow-x: auto; background: #fff; }
+  .pm-figma .pm-addr-tbl table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  .pm-figma .pm-addr-tbl th { height: 32px; padding: 5px 8px; background: var(--k-n100); font-size: 12px; font-weight: 500; line-height: 16px; color: var(--k-n800); text-align: left; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+  .pm-figma .pm-addr-tbl td { padding: 4px 6px; border: 0; vertical-align: middle; font-size: 12px; color: var(--k-n800); }
+  .pm-figma .pm-addr-tbl th:last-child, .pm-figma .pm-addr-tbl td:last-child { border-right: 0; }
+  .pm-figma .pm-addr-tbl tbody tr:last-child td { border-bottom: 0; }
+  .pm-figma .pm-addr-tbl tr.has-prev td { border-bottom: 0; padding-bottom: 2px; }
+  .pm-figma .pm-addr-tbl tr.pm-prev-row td { padding: 0 6px 5px; font-size: 11.5px; line-height: 15px; color: var(--k-n600); }
+  .pm-figma .pm-addr-tbl tr.pm-prev-row b { font-weight: 600; color: var(--k-danger-ink); margin-right: 4px; }
+  .pm-figma .pm-addr-tbl .c-lbl { width: 112px; padding-left: 8px; font-weight: 500; white-space: nowrap; }
+  .pm-figma .pm-addr-tbl .c-cp { width: 34px; padding: 4px 2px; text-align: center; }
+  .pm-figma .pm-copy { width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1px solid var(--k-n300); border-radius: 6px; background: #fff; color: var(--k-n700); }
+  .pm-figma .pm-copy:hover { border-color: var(--k-border-hover); color: var(--k-primary); background: var(--k-primary-soft); }
+  .pm-figma .pm-addr-tbl .control { width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--k-n300); border-radius: 7px; font-size: 13px; line-height: 18px; color: var(--k-n800); background-color: #fff; }
+  .pm-figma .pm-addr-tbl .control::placeholder { color: var(--k-n500); font-size: 13px; }
+  .pm-figma .pm-addr-tbl select.control { padding-right: 26px; background-position: right 7px center; }
+  .pm-figma .pm-addr-tbl select.control.is-empty { color: var(--k-n500); }
+  .pm-figma .pm-addr-tbl .control:focus { border-color: var(--k-primary); box-shadow: 0 0 0 2px var(--k-ring); outline: none; }
+  .pm-figma .pm-addr-tbl .control:disabled { background-color: var(--k-n100); color: var(--k-n400); }
+
+  /* Nhóm 4: Mối quan hệ */
+  #pm.pm-figma #pmFsRel { margin-top: 12px; padding: 18px 10px 8px; }
+  #pm.pm-figma #pmFsRel > .pm-fs-b { gap: 6px; }
+  #pm.pm-figma .pm-rel-bar { position: absolute; top: -13px; right: 10px; z-index: 1; display: flex; align-items: center; width: auto; padding: 0 6px; background: #fff; }
+  #pm.pm-figma #pmRelAdd { height: 24px; padding: 0 10px; background: var(--k-success); }
+  #pm.pm-figma #pmRelAdd:hover { background: #005A39; }
+  #pm.pm-figma #pmRel { border: 1px solid var(--k-n300); border-radius: 7px; overflow-x: auto; background: #fff; }
+  #pm.pm-figma #pmRel table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  #pm.pm-figma #pmRel th { height: 30px; padding: 5px 8px; background: var(--k-n100); border-bottom: 1px solid var(--k-n200); border-right: 1px solid var(--k-n200); font-size: 12px; font-weight: 500; line-height: 16px; color: var(--k-n800); text-align: left; text-transform: none; letter-spacing: 0; }
+  #pm.pm-figma #pmRel th:last-child, #pm.pm-figma #pmRel td:last-child { border-right: 0; }
+  #pm.pm-figma #pmRel th.c-no, #pm.pm-figma #pmRel th.c-del { text-align: center; }
+  #pm.pm-figma #pmRel td { padding: 4px 6px; border-bottom: 1px solid var(--k-n200); border-right: 1px solid var(--k-n200); font-size: 12px; color: var(--k-n800); }
+  #pm.pm-figma #pmRel tbody tr:last-child td { border-bottom: 0; }
+  #pm.pm-figma #pmRel tr.tm-empty td { padding: 8px 10px; height: auto; text-align: center; font-size: 12px; color: var(--k-n500); }
+  #pm.pm-figma #pmRel .control { height: 30px; padding: 0 8px; font-size: 13px; border-color: var(--k-n300); border-radius: 7px; }
+
+  @media (max-width: 1100px) {
+    .pm-figma .pm-frow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .pm-figma .pm-frow > .c8, .pm-figma .pm-frow > .c9, .pm-figma .pm-frow > .c12 { grid-column: span 6; }
+    .pm-figma .pm-frow > .c1 { grid-column: span 2; }
+    .pm-figma .pm-mid-fg { flex-direction: column; }
+    .pm-figma .pm-fs-other { width: 100%; }
+  }
+  @media (max-width: 900px) {
+    .pm-figma .pm-person-fg { flex-direction: column; }
+    .pm-figma .pm-photo { width: 3cm; height: 4cm; }   /* màn hẹp vẫn giữ đúng khổ 3×4 cm */
+  }
+  /* Popup: bỏ đường viền bao quanh các khối (1. Thông tin cá nhân, 2. Địa chỉ, 3. Thông tin khác, 4. Mối quan hệ…);
+     tiêu đề khối nằm phía trên nội dung thay vì đè lên viền */
+  .pm-figma .pm-fs, .pm-figma .pm-fs.closed, #pm.pm-figma #pmFsRel { border: 0; border-radius: 0; padding: 0; margin-top: 4px; }
+  .pm-figma .pm-fs-h { position: static; padding: 0; margin-bottom: 2px; background: none; }
+  #pm.pm-figma .pm-rel-bar { top: -3px; right: 0; padding: 0; background: none; }
+  /* Đường kẻ mảnh (Neutral 200) ngăn cách các khối: kẻ ngang trước mỗi khối từ khối thứ 2; kẻ dọc giữa khối Địa chỉ và Thông tin khác */
+  .pm-figma .pm-body > .pm-fs ~ .pm-fs, .pm-figma .pm-body > .pm-fs ~ .pm-mid-fg,
+  #pm.pm-figma .pm-body > .pm-fs ~ #pmFsRel { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--k-n200); }
+  .pm-figma .pm-mid-fg { gap: 12px; align-items: stretch; }
+  .pm-figma .pm-mid-fg > .pm-fs { margin-top: 0; }
+  .pm-figma .pm-mid-fg > .pm-fs-other { padding-left: 12px; border-left: 1px solid var(--k-n200); }
+  #pm.pm-figma #pmFsRel .pm-rel-bar { top: 7px; }   /* nút Thêm mới vẫn cùng hàng tiêu đề (đã cộng 10px đệm trên) */
+  /* Popup Cơ quan tổ chức: đồng bộ giao diện với màn hình Thêm mới tin báo (vẫn là modal trượt phải)
+     — tiêu đề khối đánh số, chữ đen 13px đậm; lưới 8 cột (.g8) căn đều mép; khoảng cách 8px; chân có ghi chú trường bắt buộc */
+  #om .pm-fs-t { font-size: 13px; font-weight: 600; line-height: 18px; color: var(--k-n800); }
+  #om .pm-fs-b { gap: 8px; }
+  #om .pm-fs-h { margin-bottom: 4px; }
+  #om .fbtn > #omLookup { width: auto; flex: none; min-width: 72px; }
+  #om .om-roles { align-self: end; }
+  #om .pm-foot .om-note { margin-right: auto; display: inline; }
+  /* Khối Địa chỉ: tiêu đề và ô "Địa chỉ trước khi sáp nhập…" chung 1 dòng */
+  .pm-figma .pm-fs-addr { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 10px; }   /* dãn tiêu đề ↔ bảng */
+  .pm-figma .pm-fs-addr > .pm-fs-h { margin-bottom: 0; }
+  .pm-figma .pm-fs-addr > .pm-fs-b { flex: 0 0 100%; }
+  @media (max-width: 1100px) {
+    .pm-figma .pm-mid-fg > .pm-fs-other { padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--k-n200); }
+  }
 </style>
 </head>
 <body data-page="tinbao" data-bg="white">
@@ -170,14 +349,26 @@
         <div class="tm-itable" id="tbl-ppl"></div>
       </section>
 
-      <!-- ===== 3. Căn cứ hành vi có dấu hiệu của tội (bảng nhập trực tiếp) ===== -->
+      <!-- ===== 3. Căn cứ hành vi có dấu hiệu của tội (chuẩn Mục 4 + Figma 658:34956) ===== -->
       <section class="tm-sec tm-sec-grid" aria-labelledby="s3" data-tab="Hành vi, tội danh" id="secToi">
-        <div class="tm-sec-head">
+        <div class="tm-sec-head tm-head-left">
           <h2 class="tm-sec-title" id="s3">3. Căn cứ hành vi có dấu hiệu của tội</h2>
           <div class="tm-actions">
             <label class="ck"><input type="checkbox" id="ckChuaRo" />Chưa rõ hành vi</label>
-            <button type="button" class="btn btn-k-add" data-add="toi"><span data-icon="arrowDown" data-size="16"></span>Thêm</button>
           </div>
+        </div>
+        <div class="tm-sec-body" id="toiInput">
+          <div class="toi-grid g8">
+            <div class="ff sp1"><select class="control" id="t_blhs"><option value="2015">BLHS 2015</option><option value="1999">BLHS 1999</option></select><label for="t_blhs">Năm BLHS</label></div>
+            <div class="ff sp3"><select class="control" id="t_toi" data-ph="Chọn tội danh" data-options="toiDanh"></select><label for="t_toi">Hành vi theo Bộ luật Hình sự<span class="req">*</span></label></div>
+            <div class="ff sp2"><select class="control" id="t_khoan" data-ph="Chọn khoản" disabled></select><label for="t_khoan">Khoản</label></div>
+            <div class="fbtn sp2"><div class="ff"><select class="control" id="t_mucDo" data-ph="Chọn mức độ" data-options="mucDo"></select><label for="t_mucDo">Mức độ</label></div>
+            <div class="dd-btns">
+              <button type="button" class="btn btn-k-neutral" id="toiCancel" hidden>Hủy sửa</button>
+              <button type="button" class="btn btn-k-add" id="toiAdd"><span data-icon="arrowDown" data-size="16"></span><span id="toiAddT">Thêm</span></button>
+            </div></div>
+          </div>
+          <div class="dd-err" id="toiErr" role="alert" hidden></div>
         </div>
         <div class="tm-itable" id="tbl-toi"></div>
       </section>
@@ -200,16 +391,16 @@
             <label class="ck"><input type="checkbox" id="ckKhongDC" />Không xác định địa chỉ cụ thể</label>
             <label class="ck"><input type="checkbox" id="ckDCCu" />Địa chỉ trước khi sáp nhập địa giới hành chính</label>
           </div>
-          <div class="dd-grid">
-            <div class="ff dd-ct s2"><input class="control" id="d_chiTiet" placeholder="Số nhà, tên đường…" maxlength="500" /><label for="d_chiTiet">Địa chỉ chi tiết</label></div>
-            <div class="ff dd-xa"><select class="control" id="d_xa" data-ph="Chọn phường/xã"></select><label for="d_xa" id="d_xaL">Phường/Xã</label></div>
-            <div class="ff dd-tinh"><select class="control" id="d_tinh" data-ph="Chọn tỉnh/TP" data-options="tinh"></select><label for="d_tinh">Tỉnh/TP<span class="req" id="d_tinhReq">*</span></label></div>
-            <div class="ff dd-qg"><select class="control" id="d_qg" data-ph="Chọn quốc gia" data-options="quocGia"></select><label for="d_qg">Quốc gia</label></div>
-            <div class="ff dd-ma"><input class="control" id="d_ma" placeholder="Nhập mã định danh" maxlength="50" /><label for="d_ma">Mã định danh địa chỉ</label></div>
+          <div class="dd-grid g8">
+            <div class="ff dd-ct sp2"><input class="control" id="d_chiTiet" placeholder="Số nhà, tên đường…" maxlength="500" /><label for="d_chiTiet">Địa chỉ chi tiết</label></div>
+            <div class="ff dd-xa sp2"><select class="control" id="d_xa" data-ph="Chọn phường/xã"></select><label for="d_xa" id="d_xaL">Phường/Xã</label></div>
+            <div class="ff dd-tinh sp1"><select class="control" id="d_tinh" data-ph="Chọn tỉnh/TP" data-options="tinh"></select><label for="d_tinh">Tỉnh/TP<span class="req" id="d_tinhReq">*</span></label></div>
+            <div class="ff dd-qg sp1"><select class="control" id="d_qg" data-ph="Chọn quốc gia" data-options="quocGia"></select><label for="d_qg">Quốc gia</label></div>
+            <div class="fbtn sp2"><div class="ff dd-ma"><input class="control" id="d_ma" placeholder="Nhập mã định danh" maxlength="50" /><label for="d_ma">Mã định danh địa chỉ</label></div>
             <div class="dd-btns">
               <button type="button" class="btn btn-k-neutral" id="ddCancel" hidden>Hủy sửa</button>
               <button type="button" class="btn btn-k-add" id="ddAdd"><span data-icon="arrowDown" data-size="16"></span><span id="ddAddT">Thêm</span></button>
-            </div>
+            </div></div>
           </div>
           <div class="dd-err" id="ddErr" role="alert" hidden></div>
         </div>
@@ -227,27 +418,51 @@
         </div>
       </section>
 
-      <!-- ===== 6. Tài liệu (bảng nhập trực tiếp) ===== -->
+      <!-- ===== 6. Tài liệu (chuẩn Mục 4 + Figma 658:35241) ===== -->
       <section class="tm-sec tm-sec-grid" aria-labelledby="s6" data-tab="Tài liệu" id="secTL">
         <div class="tm-sec-head">
           <h2 class="tm-sec-title" id="s6">6. Tài liệu</h2>
-          <div class="tm-actions">
-            <button type="button" class="btn btn-k-add" data-add="tl"><span data-icon="arrowDown" data-size="16"></span>Thêm</button>
+        </div>
+        <div class="tm-sec-body" id="tlInput">
+          <div class="tl-grid g8">
+            <div class="ff sp4"><input class="control" id="tl_noiDung" placeholder="Nhập nội dung tài liệu" maxlength="500" /><label for="tl_noiDung">Nội dung tài liệu</label></div>
+            <div class="fbtn sp4"><div class="ff"><input class="control" id="tl_ten" placeholder="Chưa chọn tệp" disabled /><label for="tl_ten">Tên tài liệu<span class="req">*</span></label></div>
+            <div class="dd-btns">
+              <button type="button" class="btn btn-k-outline" id="tlPick">Chọn tệp</button>
+              <button type="button" class="btn btn-k-add" id="tlAdd"><span data-icon="arrowDown" data-size="16"></span>Thêm</button>
+            </div></div>
           </div>
+          <div class="dd-err" id="tlErr" role="alert" hidden></div>
         </div>
         <div class="tm-itable" id="tbl-tl"></div>
         <input type="file" id="f_file" hidden />
       </section>
 
-      <!-- ===== 7. Không gian mạng / Dư luận ===== -->
-      <section class="tm-sec" aria-labelledby="s7" data-tab="Không gian mạng">
+      <!-- ===== 7. Không gian mạng / Dư luận (chuẩn Mục 4 + Figma 658:35318) ===== -->
+      <section class="tm-sec tm-sec-grid" aria-labelledby="s7" data-tab="Không gian mạng" id="secKGM">
         <div class="tm-sec-head"><h2 class="tm-sec-title" id="s7">7. Không gian mạng/Dư luận xã hội quan tâm</h2></div>
-        <div class="tm-sec-body">
-        <div class="tm-grid g2">
-          <div class="ff"><select class="control" id="f_kgm" data-ph="Chọn" name="kgm" data-options="coKhong" data-required></select><label for="f_kgm">Không gian mạng<span class="req">*</span></label><div class="field-error">Vui lòng chọn</div></div>
-          <div class="ff"><select class="control" id="f_dlxh" data-ph="Chọn" name="dlxh" data-options="coKhong" data-required></select><label for="f_dlxh">Dư luận xã hội quan tâm<span class="req">*</span></label><div class="field-error">Vui lòng chọn</div></div>
+        <div class="tm-sec-body" id="kgmInput">
+          <!-- Hàng 1 (1 dòng): Không gian mạng | Dư luận | (khi chọn "Có") Hình thức | Thông qua dạng | Tên — 3 ô sau chỉ hiện placeholder, nhãn ẩn cho trình đọc màn hình -->
+          <div class="kgm-line g8" id="kgmLine">
+            <div class="ff"><select class="control" id="f_kgm" data-ph="Chọn" name="kgm" data-options="coKhong" data-required></select><label for="f_kgm">Không gian mạng<span class="req">*</span></label><div class="field-error">Vui lòng chọn</div></div>
+            <div class="ff"><select class="control" id="f_dlxh" data-ph="Chọn" name="dlxh" data-options="coKhong" data-required></select><label for="f_dlxh">Dư luận xã hội quan tâm<span class="req">*</span></label><div class="field-error">Vui lòng chọn</div></div>
+            <div class="ff kgm-x" hidden><select class="control" id="k_hinhThuc" data-ph="Hình thức lừa đảo qua mạng" data-options="hinhThucLuaDao"></select><label for="k_hinhThuc">Hình thức lừa đảo qua mạng</label></div>
+            <div class="ff kgm-x" hidden><select class="control" id="k_thongQua" data-ph="Thông qua dạng" data-options="thongQuaDang"></select><label for="k_thongQua">Thông qua dạng</label></div>
+            <div class="ff kgm-x" hidden><input class="control" id="k_ten" placeholder="Tên zalo, địa chỉ web, đường link (liên kết), ứng dụng" maxlength="300" /><label for="k_ten">Tên zalo, địa chỉ web, đường link (liên kết), ứng dụng</label></div>
+          </div>
+          <div id="kgmExtra" hidden>
+            <!-- Hàng 2: Ghi chú + nút Thêm -->
+            <div class="kgm-row2">
+              <div class="ff"><input class="control" id="k_ghiChu" placeholder="Ghi chú" maxlength="500" /><label for="k_ghiChu">Ghi chú</label></div>
+              <div class="dd-btns">
+                <button type="button" class="btn btn-k-neutral" id="kgmCancel" hidden>Hủy sửa</button>
+                <button type="button" class="btn btn-k-add" id="kgmAdd"><span data-icon="plus" data-size="16"></span><span id="kgmAddT">Thêm</span></button>
+              </div>
+            </div>
+            <div class="dd-err" id="kgmErr" role="alert" hidden></div>
+          </div>
         </div>
-        </div>
+        <div class="tm-itable" id="tbl-kgm" hidden></div>
       </section>
 
       </div>
@@ -265,158 +480,208 @@
   </div>
 </div>
 
-<!-- ===== Popup: Thêm mới thông tin con người liên quan (mở từ nút "Đối tượng/Người liên quan" ở mục 2) — theo UI KIT ===== -->
+<!-- ===== Popup: Thêm mới thông tin con người liên quan (mở từ nút "Đối tượng/Người liên quan" ở mục 2) — theo Figma 658:34809 ===== -->
 <div class="pm-overlay" id="pmOverlay" hidden>
-  <div class="pm tm-form" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="pm pm-figma tm-form" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
     <div class="pm-head">
       <h2 id="pmTitle">Thêm mới thông tin con người liên quan</h2>
-      <button type="button" class="pm-x" data-pm-close aria-label="Đóng"><span data-icon="close" data-size="20"></span></button>
+      <button type="button" class="pm-x" data-pm-close aria-label="Đóng"><span data-icon="close" data-size="22"></span></button>
     </div>
 
     <div class="pm-body">
-      <div class="pm-grid6">
-        <div class="pf s6"><select class="control" id="p_vaiTro" data-req></select><label for="p_vaiTro" class="sr">Vai trò người tham gia tố tụng (bắt buộc)</label></div>
+      <!-- Vai trò người tham gia tố tụng -->
+      <div class="pm-top-row">
+        <div class="pf"><select class="control" id="p_vaiTro" data-req></select><label for="p_vaiTro">Vai trò người tham gia tố tụng<span class="req">*</span></label></div>
       </div>
 
-      <!-- 4 nhóm thông tin dạng tab: mỗi lần hiện 1 nhóm để không phải cuộn -->
-      <section class="pm-grp pm-tabbed">
-        <div class="pm-tabbar">
-          <div class="tm-nav-list" role="tablist" aria-label="Nhóm thông tin người liên quan">
-            <button type="button" class="tm-nav-item on" role="tab" id="pmTab0" aria-controls="pmPane0" aria-selected="true"><span class="tm-nav-no">1</span><span class="tm-nav-lbl">Thông tin cá nhân<span class="req">*</span></span></button>
-            <button type="button" class="tm-nav-item" role="tab" id="pmTab1" aria-controls="pmPane1" aria-selected="false" tabindex="-1"><span class="tm-nav-no">2</span><span class="tm-nav-lbl">Địa chỉ, thông tin khác<span class="req">*</span></span></button>
-            <button type="button" class="tm-nav-item" role="tab" id="pmTab2" aria-controls="pmPane2" aria-selected="false" tabindex="-1"><span class="tm-nav-no">3</span><span class="tm-nav-lbl">Mối quan hệ</span><span class="tm-nav-cnt" id="pmRelCnt"></span></button>
-          </div>
-          <div class="pm-tabx" data-for="1" hidden><label class="ck pm-old"><input type="checkbox" id="pmDCCu" />Địa chỉ trước khi sáp nhập địa giới hành chính</label></div>
-          <div class="pm-tabx" data-for="2" hidden><button type="button" class="btn btn-k-add" id="pmRelAdd"><span data-icon="plus" data-size="16"></span>Thêm</button></div>
-        </div>
-        <!-- 1. Thông tin cá nhân -->
-        <div class="pm-grp-b" role="tabpanel" id="pmPane0" aria-labelledby="pmTab0">
-          <div class="pm-person">
+      <!-- 1. Thông tin cá nhân -->
+      <section class="pm-fs" id="pmFsInfo" aria-labelledby="pmFsInfoT">
+        <button type="button" class="pm-fs-h" data-fs-toggle aria-expanded="true">
+          <span class="pm-fs-ic" data-icon="minus" data-size="16"></span>
+          <span class="pm-fs-t" id="pmFsInfoT">1. Thông tin cá nhân</span>
+          <span class="pm-fs-line" aria-hidden="true"></span>
+        </button>
+        <div class="pm-fs-b">
+          <div class="pm-person-fg">
             <div class="pm-photo" id="pmPhoto">
               <img id="pmPhotoImg" alt="Ảnh 3×4" hidden />
-              <span class="pm-photo-ph"><span data-icon="person" data-size="28"></span>Ảnh 3×4</span>
-              <button type="button" class="btn btn-k-neutral btn-xs" id="pmPhotoBtn"><span data-icon="upload" data-size="16"></span><span>Tải ảnh</span></button>
+              <span class="pm-photo-ph">Ảnh 3×4</span>
+              <button type="button" class="pm-btn-upload" id="pmPhotoBtn"><span data-icon="upload" data-size="16"></span><span>Tải ảnh</span></button>
               <input type="file" id="pmPhotoIn" accept="image/*" hidden />
             </div>
-            <div class="pm-grid6">
-              <p class="pm-grp-note s6">Nhập 4 thông tin Họ tên, Giới tính, Ngày sinh, CCCD rồi bấm “Tra cứu” để lấy thông tin từ CSDL dân cư.</p>
-              <div class="pf"><input class="control" id="p_hoTen" data-req /><label for="p_hoTen">Họ và tên<span class="req">*</span></label></div>
-              <div class="pf"><select class="control" id="p_gioiTinh" data-req data-opts="gioiTinh"></select><label for="p_gioiTinh">Giới tính<span class="req">*</span></label></div>
-              <div class="pf pf-ic"><input class="control" id="p_ngaySinh" data-type="date" max="2026-11-17" data-req /><label for="p_ngaySinh">Ngày sinh<span class="req">*</span></label><span data-icon="calendar" data-size="16"></span></div>
-              <div class="pf"><input class="control" id="p_cccd" inputmode="numeric" maxlength="12" /><label for="p_cccd">CCCD/CMT</label></div>
-              <div class="pf"><input class="control" id="p_lyDo" data-req /><label for="p_lyDo" title="Lý do không có CCCD/CMND">Lý do không có CCCD<span class="req">*</span></label></div>
-              <div class="pm-act"><button type="button" class="btn btn-k-primary" id="pmLookup"><span data-icon="search" data-size="16"></span>Tra cứu</button></div>
-
-              <div class="pf"><input class="control" id="p_tenKhac" /><label for="p_tenKhac">Tên gọi khác</label></div>
-              <div class="pf pf-ic"><input class="control" id="p_ngayCapCCCD" data-type="date" max="2026-11-17" /><label for="p_ngayCapCCCD">Ngày cấp CCCD</label><span data-icon="calendar" data-size="16"></span></div>
-              <div class="pf"><select class="control" id="p_noiCapCCCD" data-opts="noiCapCCCD"></select><label for="p_noiCapCCCD">Nơi cấp CCCD</label></div>
-              <div class="pf"><input class="control" id="p_hoChieu" /><label for="p_hoChieu">Hộ chiếu</label></div>
-              <div class="pf pf-ic"><input class="control" id="p_ngayCapHC" data-type="date" max="2026-11-17" /><label for="p_ngayCapHC">Ngày cấp hộ chiếu</label><span data-icon="calendar" data-size="16"></span></div>
-              <div class="pf"><select class="control" id="p_noiCapHC" data-opts="noiCapHC"></select><label for="p_noiCapHC">Nơi cấp hộ chiếu</label></div>
-
-              <div class="pf"><select class="control" id="p_danToc" data-opts="danToc"></select><label for="p_danToc">Dân tộc</label></div>
-              <div class="pf"><select class="control" id="p_quocTich" data-opts="quocGia"></select><label for="p_quocTich">Quốc tịch</label></div>
-              <div class="pf"><select class="control" id="p_ngheNghiep" data-req data-opts="ngheNghiep"></select><label for="p_ngheNghiep">Nghề nghiệp<span class="req">*</span></label></div>
-              <div class="pf"><input class="control" id="p_chucVu" /><label for="p_chucVu">Chức vụ, quyền hạn</label></div>
-              <div class="pf s2"><input class="control" id="p_noiLamViec" /><label for="p_noiLamViec">Nơi làm việc</label></div>
-
-              <div class="pf"><select class="control" id="p_trinhDo" data-opts="trinhDo"></select><label for="p_trinhDo">Trình độ văn hóa</label></div>
-              <div class="pf"><select class="control" id="p_thanhPhan" data-opts="thanhPhan"></select><label for="p_thanhPhan">Thành phần gia đình</label></div>
-              <div class="pf"><select class="control" id="p_tonGiao" data-opts="tonGiao"></select><label for="p_tonGiao">Tôn giáo</label></div>
-              <div class="pf"><select class="control" id="p_dangVien" data-req data-opts="coKhong"></select><label for="p_dangVien">Là Đảng viên<span class="req">*</span></label></div>
-              <div class="pf"><input class="control" id="p_sdt" inputmode="tel" /><label for="p_sdt">Số điện thoại</label></div>
-              <div class="pf"><select class="control" id="p_tienAn" data-req data-opts="coKhong"></select><label for="p_tienAn">Tiền án/ Tiền sự<span class="req">*</span></label></div>
-
-              <div class="pf s6"><input class="control" id="p_ttTienAn" disabled /><label for="p_ttTienAn">Thông tin tiền án, tiền sự</label></div>
+            <div class="pm-info-fg">
+              <p class="pm-grp-note">Nhập 4 thông tin Họ tên, Giới tính, Ngày sinh, CCCD rồi bấm "Tra cứu" để lấy thông tin từ CSDL dân cư.</p>
+              <!-- Hàng 1 -->
+              <div class="pm-frow">
+                <div class="pf c2"><input class="control" id="p_hoTen" data-req /><label for="p_hoTen">Họ và tên<span class="req">*</span></label></div>
+                <div class="pf c2"><select class="control" id="p_gioiTinh" data-req data-opts="gioiTinh"></select><label for="p_gioiTinh">Giới tính<span class="req">*</span></label></div>
+                <div class="pf pf-ic c2"><input class="control" id="p_ngaySinh" data-type="date" max="2026-11-17" data-req /><label for="p_ngaySinh">Ngày sinh<span class="req">*</span></label><span data-icon="calendar" data-size="16"></span></div>
+                <div class="pf c2"><input class="control" id="p_cccd" inputmode="numeric" maxlength="12" /><label for="p_cccd">CCCD/CMT</label></div>
+                <div class="pf c3"><input class="control" id="p_lyDo" data-req /><label for="p_lyDo" title="Lý do không có CCCD/CMND">Lý do không có CCCD/CMND<span class="req">*</span></label></div>
+                <button type="button" class="pm-btn-green c1" id="pmLookup">Tra cứu</button>
+              </div>
+              <!-- Hàng 2 -->
+              <div class="pm-frow">
+                <div class="pf c2"><input class="control" id="p_tenKhac" /><label for="p_tenKhac">Tên gọi khác</label></div>
+                <div class="pf pf-ic c2"><input class="control" id="p_ngayCapCCCD" data-type="date" max="2026-11-17" /><label for="p_ngayCapCCCD">Ngày cấp CCCD</label><span data-icon="calendar" data-size="16"></span></div>
+                <div class="pf c2"><select class="control" id="p_noiCapCCCD" data-opts="noiCapCCCD"></select><label for="p_noiCapCCCD">Nơi cấp CCCD</label></div>
+                <div class="pf c2"><input class="control" id="p_hoChieu" /><label for="p_hoChieu">Hộ chiếu</label></div>
+                <div class="pf pf-ic c2"><input class="control" id="p_ngayCapHC" data-type="date" max="2026-11-17" /><label for="p_ngayCapHC">Ngày cấp hộ chiếu</label><span data-icon="calendar" data-size="16"></span></div>
+                <div class="pf c2"><select class="control" id="p_noiCapHC" data-opts="noiCapHC"></select><label for="p_noiCapHC">Nơi cấp hộ chiếu</label></div>
+              </div>
+              <!-- Hàng 3 -->
+              <div class="pm-frow">
+                <div class="pf c2"><select class="control" id="p_danToc" data-opts="danToc"></select><label for="p_danToc">Dân tộc</label></div>
+                <div class="pf c2"><select class="control" id="p_quocTich" data-opts="quocGia"></select><label for="p_quocTich">Quốc tịch</label></div>
+                <div class="pf c2"><select class="control" id="p_ngheNghiep" data-req data-opts="ngheNghiep"></select><label for="p_ngheNghiep">Nghề nghiệp<span class="req">*</span></label></div>
+                <div class="pf c2"><input class="control" id="p_chucVu" /><label for="p_chucVu">Chức vụ, quyền hạn</label></div>
+                <div class="pf c4"><input class="control" id="p_noiLamViec" /><label for="p_noiLamViec">Nơi làm việc</label></div>
+              </div>
+              <!-- Hàng 4 -->
+              <div class="pm-frow">
+                <div class="pf c4"><select class="control" id="p_trinhDo" data-opts="trinhDo"></select><label for="p_trinhDo">Trình độ văn hóa</label></div>
+                <div class="pf c4"><select class="control" id="p_thanhPhan" data-opts="thanhPhan"></select><label for="p_thanhPhan">Thành phần gia đình</label></div>
+                <div class="pf c2"><select class="control" id="p_tonGiao" data-opts="tonGiao"></select><label for="p_tonGiao">Tôn giáo</label></div>
+                <div class="pf c2"><select class="control" id="p_dangVien" data-req data-opts="coKhong"></select><label for="p_dangVien">Là Đảng viên<span class="req">*</span></label></div>
+              </div>
+              <!-- Hàng 5 -->
+              <div class="pm-frow">
+                <div class="pf c2"><input class="control" id="p_sdt" inputmode="tel" /><label for="p_sdt">Số điện thoại</label></div>
+                <div class="pf c2"><select class="control" id="p_tienAn" data-req data-opts="coKhong"></select><label for="p_tienAn">Tiền án/ Tiền sự<span class="req">*</span></label></div>
+                <div class="pf c8"><input class="control" id="p_ttTienAn" disabled /><label for="p_ttTienAn">Thông tin tiền án, tiền sự</label></div>
+              </div>
             </div>
           </div>
         </div>
-        <!-- 2. Địa chỉ + Thông tin khác (chung 1 tab) -->
-        <div class="pm-grp-b" role="tabpanel" id="pmPane1" aria-labelledby="pmTab1" hidden>
-          <div class="pm-addr" id="pmAddr"></div>
-        </div>
-        <!-- 3. Mối quan hệ -->
-        <div class="pm-grp-b pm-pane-tbl" role="tabpanel" id="pmPane2" aria-labelledby="pmTab2" hidden><div class="tm-itable" id="pmRel"></div></div>
       </section>
 
-      <!-- Thông tin khác: khung riêng, hiện cùng tab 2 -->
-      <section class="pm-grp pm-grp-other" id="pmOther" aria-labelledby="pmOtherT" hidden>
-        <div class="pm-grp-h"><h3 class="pm-gt" id="pmOtherT">Thông tin khác</h3></div>
-        <div class="pm-grp-b pm-stack">
-          <div class="pf"><select class="control" id="p_maTuy" data-req data-opts="maTuy"></select><label for="p_maTuy">Tệ nạn ma túy<span class="req">*</span></label></div>
-          <div class="pf"><select class="control" id="p_llvt" data-req data-opts="llvt"></select><label for="p_llvt">Lực lượng vũ trang<span class="req">*</span></label></div>
-          <div class="pf"><select class="control" id="p_dtnv" data-req data-opts="dtnv"></select><label for="p_dtnv">Đối tượng nghiệp vụ<span class="req">*</span></label></div>
-          <div class="pf"><input class="control" id="p_sucKhoe" /><label for="p_sucKhoe">Tình trạng sức khỏe</label></div>
+      <!-- 2. Địa chỉ + 3. Thông tin khác (2 cột) -->
+      <div class="pm-mid-fg">
+        <section class="pm-fs pm-fs-addr" id="pmFsAddr" aria-labelledby="pmFsAddrT">
+          <button type="button" class="pm-fs-h" data-fs-toggle aria-expanded="true">
+            <span class="pm-fs-ic" data-icon="minus" data-size="16"></span>
+            <span class="pm-fs-t" id="pmFsAddrT">2. Địa chỉ</span>
+            <span class="pm-fs-line" aria-hidden="true"></span>
+          </button>
+          <label class="ck pm-ck-fg"><input type="checkbox" id="pmDCCu" />Địa chỉ trước khi sáp nhập địa giới hành chính</label>   <!-- cùng dòng với tiêu đề khối -->
+          <div class="pm-fs-b">
+            <div id="pmAddr"></div>
+          </div>
+        </section>
+
+        <section class="pm-fs pm-fs-other" id="pmOther" aria-labelledby="pmOtherT">
+          <button type="button" class="pm-fs-h" data-fs-toggle aria-expanded="true">
+            <span class="pm-fs-ic" data-icon="minus" data-size="16"></span>
+            <span class="pm-fs-t" id="pmOtherT">3. Thông tin khác</span>
+            <span class="pm-fs-line" aria-hidden="true"></span>
+          </button>
+          <div class="pm-fs-b">
+            <div class="pm-frow"><div class="pf c12"><select class="control" id="p_maTuy" data-req data-opts="maTuy"></select><label for="p_maTuy">Tệ nạn ma túy<span class="req">*</span></label></div></div>
+            <div class="pm-frow"><div class="pf c12"><select class="control" id="p_llvt" data-req data-opts="llvt"></select><label for="p_llvt">Lực lượng vũ trang<span class="req">*</span></label></div></div>
+            <div class="pm-frow"><div class="pf c12"><select class="control" id="p_dtnv" data-req data-opts="dtnv"></select><label for="p_dtnv">Đối tượng nghiệp vụ<span class="req">*</span></label></div></div>
+            <div class="pm-frow"><div class="pf c12"><input class="control" id="p_sucKhoe" /><label for="p_sucKhoe">Tình trạng sức khỏe</label></div></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 4. Mối quan hệ -->
+      <section class="pm-fs" id="pmFsRel" aria-labelledby="pmFsRelT">
+        <button type="button" class="pm-fs-h" data-fs-toggle aria-expanded="true">
+          <span class="pm-fs-ic" data-icon="minus" data-size="16"></span>
+          <span class="pm-fs-t" id="pmFsRelT">4. Mối quan hệ</span>
+          <span class="pm-fs-line" aria-hidden="true"></span>
+        </button>
+        <div class="pm-fs-b">
+          <div class="pm-rel-bar">
+            <button type="button" class="pm-btn-green" id="pmRelAdd"><span data-icon="plus" data-size="16"></span>Thêm mới</button>
+          </div>
+          <div id="pmRel"></div>
         </div>
       </section>
     </div>
 
     <div class="pm-foot">
-      <span class="tm-note">Các trường có dấu <span class="req">*</span> là bắt buộc</span>
-      <div class="tm-foot-btns">
-        <button type="button" class="btn btn-k-neutral" data-pm-close>Đóng</button>
-        <button type="button" class="btn btn-k-primary" id="pmSave">Lưu</button>
-      </div>
+      <button type="button" class="btn btn-k-neutral" data-pm-close>Đóng</button>
+      <button type="button" class="btn btn-k-primary" id="pmSave">Lưu</button>
     </div>
   </div>
 </div>
 
-<!-- ===== Popup: Thêm mới cơ quan, tổ chức liên quan (mở từ nút "Cơ quan tổ chức" ở mục 2) — cùng khung với popup người liên quan ===== -->
+<!-- ===== Popup: Thêm mới cơ quan, tổ chức liên quan (mở từ nút "Cơ quan tổ chức" ở mục 2) — đồng nhất chuẩn với popup người liên quan ===== -->
 <div class="pm-overlay" id="omOverlay" hidden>
-  <div class="pm tm-form" id="om" role="dialog" aria-modal="true" aria-labelledby="omTitle">
+  <div class="pm pm-figma tm-form" id="om" role="dialog" aria-modal="true" aria-labelledby="omTitle">
     <div class="pm-head">
       <h2 id="omTitle">Thêm mới cơ quan, tổ chức liên quan</h2>
-      <button type="button" class="pm-x" data-om-close aria-label="Đóng"><span data-icon="close" data-size="20"></span></button>
+      <button type="button" class="pm-x" data-om-close aria-label="Đóng"><span data-icon="close" data-size="22"></span></button>
     </div>
 
     <div class="pm-body">
-      <!-- 3 khung trên cùng 1 màn hình (không chia tab) -->
-      <!-- Thông tin pháp nhân -->
-      <section class="pm-grp om-grp" aria-labelledby="omGt0">
-        <div class="pm-grp-h"><h3 class="pm-gt" id="omGt0">1. Thông tin pháp nhân</h3></div>
-        <div class="pm-grp-b">
-          <div class="pm-grid6">
-            <p class="pm-grp-note s6">Nhập Mã số thuế rồi bấm “Tra cứu” để lấy thông tin từ CSDL đăng ký doanh nghiệp.</p>
-            <div class="pf"><input class="control" id="o_mst" inputmode="numeric" maxlength="13" placeholder="VD: 0101234567" /><label for="o_mst">Mã số thuế</label></div>
-            <div class="pm-act"><button type="button" class="btn btn-k-primary" id="omLookup"><span data-icon="search" data-size="16"></span>Tra cứu</button></div>
-            <div class="om-roles s4" id="omRoles" role="group" aria-labelledby="omRolesL">
+      <!-- 1. Thông tin pháp nhân -->
+      <section class="pm-fs" id="omFsInfo" aria-labelledby="omGt0">
+        <button type="button" class="pm-fs-h" data-fs-toggle aria-expanded="true">
+          <span class="pm-fs-ic" data-icon="minus" data-size="16"></span>
+          <span class="pm-fs-t" id="omGt0">1. Thông tin pháp nhân</span>
+          <span class="pm-fs-line" aria-hidden="true"></span>
+        </button>
+        <div class="pm-fs-b">
+          <p class="pm-grp-note">Nhập Mã số thuế rồi bấm “Tra cứu” để lấy thông tin từ CSDL đăng ký doanh nghiệp.</p>
+          <div class="g8">
+            <div class="fbtn sp2"><div class="pf"><input class="control" id="o_mst" inputmode="numeric" maxlength="13" placeholder="VD: 0101234567" /><label for="o_mst">Mã số thuế</label></div>
+            <button type="button" class="pm-btn-green" id="omLookup">Tra cứu</button></div>
+            <div class="om-roles sp6" id="omRoles" role="group" aria-labelledby="omRolesL">
               <span class="om-lbl" id="omRolesL">Tư cách<span class="req">*</span></span>
               <div class="om-cks">
-                <label class="ck"><input type="checkbox" value="Cơ quan, tổ chức tố giác" />Cơ quan tố giác</label>
-                <label class="ck"><input type="checkbox" value="Cơ quan, tổ chức bị tố giác" />Cơ quan bị tố giác</label>
-                <label class="ck"><input type="checkbox" value="Cơ quan, tổ chức liên quan" id="omRoleLQ" />Cơ quan liên quan</label>
+                <label class="ck pm-ck-fg"><input type="checkbox" value="Cơ quan, tổ chức tố giác" />Cơ quan tố giác</label>
+                <label class="ck pm-ck-fg"><input type="checkbox" value="Cơ quan, tổ chức bị tố giác" />Cơ quan bị tố giác</label>
+                <label class="ck pm-ck-fg"><input type="checkbox" value="Cơ quan, tổ chức liên quan" id="omRoleLQ" />Cơ quan liên quan</label>
               </div>
             </div>
-
-            <div class="pf s2"><input class="control" id="o_khac" placeholder="Nhập khi chọn Cơ quan liên quan" disabled /><label for="o_khac">Cơ quan khác</label></div>
-            <div class="pf s2"><input class="control" id="o_tenVN" placeholder="Nhập tên bằng tiếng Việt" data-req /><label for="o_tenVN">Tên bằng tiếng Việt<span class="req">*</span></label></div>
-            <div class="pf s2"><input class="control" id="o_tenNN" placeholder="Nhập tên bằng tiếng nước ngoài" /><label for="o_tenNN">Tên bằng tiếng nước ngoài</label></div>
-
-            <div class="pf"><input class="control" id="o_tenVT" placeholder="Nhập tên viết tắt" /><label for="o_tenVT">Tên viết tắt</label></div>
-            <div class="pf"><input class="control" id="o_sdt" inputmode="tel" placeholder="Nhập số điện thoại" /><label for="o_sdt">Số điện thoại</label></div>
-            <div class="pf"><select class="control" id="o_quocGia"></select><label for="o_quocGia">Quốc gia</label></div>
-            <div class="pf"><input class="control" id="o_soQD" placeholder="Nhập số quyết định" /><label for="o_soQD">Quyết định thành lập số</label></div>
-            <div class="pf pf-ic"><input class="control" id="o_ngayQD" data-type="date" max="2026-11-17" placeholder="dd/mm/yyyy" /><label for="o_ngayQD">Ngày quyết định</label><span data-icon="calendar" data-size="16"></span></div>
-            <div class="pf"><input class="control" id="o_coQuanQD" placeholder="Nhập cơ quan ra quyết định" /><label for="o_coQuanQD">Cơ quan ra quyết định</label></div>
-
-            <div class="pf"><input class="control" id="o_soGCN" placeholder="Nhập số giấy chứng nhận" /><label for="o_soGCN">Giấy chứng nhận số</label></div>
-            <div class="pf pf-ic"><input class="control" id="o_ngayGCN" data-type="date" max="2026-11-17" placeholder="dd/mm/yyyy" /><label for="o_ngayGCN">Cấp ngày</label><span data-icon="calendar" data-size="16"></span></div>
-            <div class="pf s4"><input class="control" id="o_coQuanGCN" placeholder="Nhập cơ quan cấp giấy chứng nhận" /><label for="o_coQuanGCN">Cơ quan cấp GCN</label></div>
-
-            <div class="pf s6"><textarea class="control" id="o_tienAn" rows="2" placeholder="Nhập thông tin tiền án, tiền sự"></textarea><label for="o_tienAn">Thông tin tiền án, tiền sự</label></div>
+          </div>
+          <div class="g8">
+            <div class="pf sp2"><input class="control" id="o_khac" placeholder="Nhập khi chọn Cơ quan liên quan" disabled /><label for="o_khac">Cơ quan khác</label></div>
+            <div class="pf sp3"><input class="control" id="o_tenVN" placeholder="Nhập tên bằng tiếng Việt" data-req /><label for="o_tenVN">Tên bằng tiếng Việt<span class="req">*</span></label></div>
+            <div class="pf sp3"><input class="control" id="o_tenNN" placeholder="Nhập tên bằng tiếng nước ngoài" /><label for="o_tenNN">Tên bằng tiếng nước ngoài</label></div>
+          </div>
+          <div class="g8">
+            <div class="pf sp2"><input class="control" id="o_tenVT" placeholder="Nhập tên viết tắt" /><label for="o_tenVT">Tên viết tắt</label></div>
+            <div class="pf sp1"><input class="control" id="o_sdt" inputmode="tel" placeholder="Nhập số điện thoại" /><label for="o_sdt">Số điện thoại</label></div>
+            <div class="pf sp1"><select class="control" id="o_quocGia"></select><label for="o_quocGia">Quốc gia</label></div>
+            <div class="pf sp1"><input class="control" id="o_soQD" placeholder="Nhập số quyết định" /><label for="o_soQD">Quyết định thành lập số</label></div>
+            <div class="pf pf-ic sp1"><input class="control" id="o_ngayQD" data-type="date" max="2026-11-17" placeholder="dd/mm/yyyy" /><label for="o_ngayQD">Ngày quyết định</label><span data-icon="calendar" data-size="16"></span></div>
+            <div class="pf sp2"><input class="control" id="o_coQuanQD" placeholder="Nhập cơ quan ra quyết định" /><label for="o_coQuanQD">Cơ quan ra quyết định</label></div>
+          </div>
+          <div class="g8">
+            <div class="pf sp2"><input class="control" id="o_soGCN" placeholder="Nhập số giấy chứng nhận" /><label for="o_soGCN">Giấy chứng nhận số</label></div>
+            <div class="pf pf-ic sp1"><input class="control" id="o_ngayGCN" data-type="date" max="2026-11-17" placeholder="dd/mm/yyyy" /><label for="o_ngayGCN">Cấp ngày</label><span data-icon="calendar" data-size="16"></span></div>
+            <div class="pf sp5"><input class="control" id="o_coQuanGCN" placeholder="Nhập cơ quan cấp giấy chứng nhận" /><label for="o_coQuanGCN">Cơ quan cấp GCN</label></div>
+          </div>
+          <div class="g8">
+            <div class="pf sp8"><textarea class="control" id="o_tienAn" rows="2" placeholder="Nhập thông tin tiền án, tiền sự"></textarea><label for="o_tienAn">Thông tin tiền án, tiền sự</label></div>
           </div>
         </div>
       </section>
-      <!-- Địa chỉ -->
-      <section class="pm-grp om-grp" aria-labelledby="omGt1">
-        <div class="pm-grp-h"><h3 class="pm-gt" id="omGt1">2. Địa chỉ</h3>
-          <label class="ck pm-old"><input type="checkbox" id="omDCCu" />Địa chỉ trước khi sáp nhập địa giới hành chính</label></div>
-        <div class="pm-grp-b"><div class="pm-addr" id="omAddr"></div></div>
+
+      <!-- 2. Địa chỉ -->
+      <section class="pm-fs pm-fs-addr" id="omFsAddr" aria-labelledby="omGt1">
+        <button type="button" class="pm-fs-h" data-fs-toggle aria-expanded="true">
+          <span class="pm-fs-ic" data-icon="minus" data-size="16"></span>
+          <span class="pm-fs-t" id="omGt1">2. Địa chỉ</span>
+          <span class="pm-fs-line" aria-hidden="true"></span>
+        </button>
+        <label class="ck pm-ck-fg"><input type="checkbox" id="omDCCu" />Địa chỉ trước khi sáp nhập địa giới hành chính</label>   <!-- cùng dòng với tiêu đề khối -->
+        <div class="pm-fs-b">
+          <div id="omAddr"></div>
+        </div>
       </section>
-      <!-- Thông tin phân loại -->
-      <section class="pm-grp om-grp" id="omOther" aria-labelledby="omOtherT">
-        <div class="pm-grp-h"><h3 class="pm-gt" id="omOtherT">3. Thông tin phân loại</h3></div>
-        <div class="pm-grp-b">
+
+      <!-- 3. Thông tin phân loại -->
+      <section class="pm-fs" id="omOther" aria-labelledby="omOtherT">
+        <button type="button" class="pm-fs-h" data-fs-toggle aria-expanded="true">
+          <span class="pm-fs-ic" data-icon="minus" data-size="16"></span>
+          <span class="pm-fs-t" id="omOtherT">3. Thông tin phân loại</span>
+          <span class="pm-fs-line" aria-hidden="true"></span>
+        </button>
+        <div class="pm-fs-b">
           <div class="om-radios" role="radiogroup" aria-labelledby="omOtherT">
             <label class="om-rd"><input type="radio" class="tm-radio" name="omPhanLoai" value="Pháp nhân thương mại" />Pháp nhân thương mại</label>
             <label class="om-rd"><input type="radio" class="tm-radio" name="omPhanLoai" value="Cơ quan thanh tra, kiểm tra" />Cơ quan thanh tra, kiểm tra</label>
@@ -427,21 +692,19 @@
     </div>
 
     <div class="pm-foot">
-      <span class="tm-note">Các trường có dấu <span class="req">*</span> là bắt buộc</span>
-      <div class="tm-foot-btns">
-        <button type="button" class="btn btn-k-neutral" data-om-close>Đóng</button>
-        <button type="button" class="btn btn-k-primary" id="omSave">Lưu</button>
-      </div>
+      <span class="tm-note om-note">Các trường có dấu <span class="req">*</span> là bắt buộc</span>
+      <button type="button" class="btn btn-k-neutral" data-om-close>Đóng</button>
+      <button type="button" class="btn btn-k-primary" id="omSave">Lưu</button>
     </div>
   </div>
 </div>
 
-<!-- ===== Hộp thoại: Người/ cơ quan tố giác từ chối cung cấp thông tin (mở từ nút ở mục 2) ===== -->
+<!-- ===== Hộp thoại: Người/ cơ quan tố giác từ chối cung cấp thông tin (bung giữa, đồng nhất style) ===== -->
 <div class="pm-overlay rf-overlay" id="rfOverlay" hidden>
-  <div class="rf tm-form" id="rf" role="dialog" aria-modal="true" aria-labelledby="rfTitle" aria-describedby="rfDesc">
+  <div class="rf pm-figma tm-form" id="rf" role="dialog" aria-modal="true" aria-labelledby="rfTitle" aria-describedby="rfDesc">
     <div class="pm-head">
       <h2 id="rfTitle">Người/ cơ quan tố giác từ chối cung cấp thông tin</h2>
-      <button type="button" class="pm-x" data-rf-close aria-label="Đóng"><span data-icon="close" data-size="20"></span></button>
+      <button type="button" class="pm-x" data-rf-close aria-label="Đóng"><span data-icon="close" data-size="22"></span></button>
     </div>
     <div class="rf-body">
       <p class="rf-desc" id="rfDesc">Ghi nhận trường hợp người/cơ quan tố giác không cung cấp thông tin cá nhân. Nhập lý do để lưu vào hồ sơ.</p>
@@ -455,11 +718,8 @@
       <div class="pf"><textarea class="control" id="rfLyDo" rows="3" maxlength="1000" placeholder="Nhập lý do"></textarea><label for="rfLyDo">Lý do từ chối cung cấp thông tin<span class="req">*</span></label><div class="rf-err" id="rfErr" hidden>Vui lòng nhập lý do từ chối cung cấp thông tin</div></div>
     </div>
     <div class="pm-foot">
-      <span></span>
-      <div class="tm-foot-btns">
-        <button type="button" class="btn btn-k-neutral" data-rf-close>Đóng</button>
-        <button type="button" class="btn btn-k-primary" id="rfOk">Xác nhận</button>
-      </div>
+      <button type="button" class="btn btn-k-neutral" data-rf-close>Đóng</button>
+      <button type="button" class="btn btn-k-primary" id="rfOk">Lưu</button>
     </div>
   </div>
 </div>
@@ -487,6 +747,7 @@ const ICONS = {
   switch: ["M6.9 11.9C7.23 11.57 7.77 11.57 8.1 11.9C8.43 12.23 8.43 12.77 8.1 13.1L5.05 16.15H21C21.47 16.15 21.85 16.53 21.85 17C21.85 17.47 21.47 17.85 21 17.85H5.05L8.1 20.9C8.43 21.23 8.43 21.77 8.1 22.1C7.77 22.43 7.23 22.43 6.9 22.1L2.4 17.6C2.07 17.27 2.07 16.73 2.4 16.4L6.9 11.9ZM15.9 1.9C16.23 1.57 16.77 1.57 17.1 1.9L21.6 6.4C21.93 6.73 21.93 7.27 21.6 7.6L17.1 12.1C16.77 12.43 16.23 12.43 15.9 12.1C15.57 11.77 15.57 11.23 15.9 10.9L18.95 7.85H3C2.53 7.85 2.15 7.47 2.15 7C2.15 6.53 2.53 6.15 3 6.15H18.95L15.9 3.1C15.57 2.77 15.57 2.23 15.9 1.9Z"],
   grid: ["M8.8 4.75C8.8 4.34 8.46 4 8.05 4H4.75C4.34 4 4 4.34 4 4.75V8.05C4 8.46 4.34 8.8 4.75 8.8H8.05C8.46 8.8 8.8 8.46 8.8 8.05V4.75ZM10.5 8.05C10.5 9.4 9.4 10.5 8.05 10.5H4.75C3.4 10.5 2.3 9.4 2.3 8.05V4.75C2.3 3.4 3.4 2.3 4.75 2.3H8.05C9.4 2.3 10.5 3.4 10.5 4.75V8.05Z", "M19.15 4.75C19.15 4.34 18.81 4 18.4 4H15.1C14.69 4 14.35 4.34 14.35 4.75V8.05C14.35 8.46 14.69 8.8 15.1 8.8H18.4C18.81 8.8 19.15 8.46 19.15 8.05V4.75ZM20.85 8.05C20.85 9.4 19.75 10.5 18.4 10.5H15.1C13.75 10.5 12.65 9.4 12.65 8.05V4.75C12.65 3.4 13.75 2.3 15.1 2.3H18.4C19.75 2.3 20.85 3.4 20.85 4.75V8.05Z", "M8.8 15.1C8.8 14.69 8.46 14.35 8.05 14.35H4.75C4.34 14.35 4 14.69 4 15.1V18.4C4 18.81 4.34 19.15 4.75 19.15H8.05C8.46 19.15 8.8 18.81 8.8 18.4V15.1ZM10.5 18.4C10.5 19.75 9.4 20.85 8.05 20.85H4.75C3.4 20.85 2.3 19.75 2.3 18.4V15.1C2.3 13.75 3.4 12.65 4.75 12.65H8.05C9.4 12.65 10.5 13.75 10.5 15.1V18.4Z", "M19.15 15.1C19.15 14.69 18.81 14.35 18.4 14.35H15.1C14.69 14.35 14.35 14.69 14.35 15.1V18.4C14.35 18.81 14.69 19.15 15.1 19.15H18.4C18.81 19.15 19.15 18.81 19.15 18.4V15.1ZM20.85 18.4C20.85 19.75 19.75 20.85 18.4 20.85H15.1C13.75 20.85 12.65 19.75 12.65 18.4V15.1C12.65 13.75 13.75 12.65 15.1 12.65H18.4C19.75 12.65 20.85 13.75 20.85 15.1V18.4Z"],
   search: ["M11 2C16 2 20 6 20 11C20 13.2 19.2 15.2 18 16.8L21.6 20.4C22 20.8 22 21.3 21.6 21.6C21.3 22 20.8 22 20.4 21.6L16.8 18C15.2 19.2 13.2 20 11 20C6 20 2 16 2 11C2 6 6 2 11 2ZM11 3.7C7 3.7 3.7 7 3.7 11C3.7 15.1 7 18.4 11 18.4C15.1 18.4 18.4 15.1 18.4 11C18.4 7 15.1 3.7 11 3.7Z"],
+  chart: ["M4 19H20V21H4V19Z", "M6 12H9V17H6V12Z", "M11 8H14V17H11V8Z", "M16 4H19V17H16V4Z"],
   bell: ["M19.9 14.2C19 12.9 18.6 11.4 18.6 9.9V9.7C18.6 8.1 18 6.5 16.9 5.3C15.8 4.1 14.3 3.3 12.7 3.2V2C12.7 1.8 12.6 1.6 12.5 1.4C12.3 1.3 12.1 1.2 11.9 1.2C11.7 1.2 11.5 1.3 11.4 1.4C11.2 1.6 11.1 1.8 11.1 2V3.2C10.6 3.3 10 3.4 9.5 3.7C8.3 4.1 7.3 5 6.6 6.1C5.9 7.1 5.5 8.4 5.5 9.7C5.5 11.3 5 12.9 4 14.3L3.3 15.2C3 15.7 2.8 16.2 2.8 16.7C2.7 17.3 2.8 17.8 3.1 18.3C3.3 18.8 3.7 19.2 4.2 19.5C4.6 19.8 5.2 19.9 5.7 19.9H9.1V20.3C9.2 21 9.5 21.6 10.1 22C10.6 22.5 11.2 22.7 11.9 22.7C12.6 22.7 13.2 22.5 13.7 22C14.2 21.6 14.6 21 14.7 20.3V19.9H18.2C18.7 19.9 19.2 19.8 19.7 19.5C20.1 19.2 20.5 18.8 20.8 18.3C21 17.9 21.1 17.3 21.1 16.8C21.1 16.2 20.9 15.7 20.6 15.3L19.9 14.2ZM13.1 20.1C13.1 20.4 12.9 20.6 12.7 20.8C12.5 21 12.2 21.1 11.9 21.1C11.6 21.1 11.3 21 11.1 20.8C10.9 20.6 10.7 20.4 10.7 20.1V19.9H13.1V20.1ZM18.2 18.4H5.7C5.5 18.4 5.2 18.3 5 18.2C4.8 18 4.6 17.8 4.5 17.6C4.3 17.4 4.3 17.1 4.3 16.9C4.3 16.6 4.4 16.3 4.6 16.1L5.3 15.2C6.5 13.6 7.1 11.6 7.1 9.6C7.1 8.7 7.3 7.7 7.9 6.9C8.4 6.1 9.1 5.5 10 5.1C10.7 4.9 11.4 4.7 12.1 4.7C12.8 4.7 13.4 4.8 14 5.1C14.6 5.3 15.2 5.7 15.6 6.2C16.1 6.6 16.5 7.2 16.7 7.8C17 8.4 17.1 9 17.1 9.7V9.9C17.1 11.7 17.6 13.5 18.6 15L19.3 16.1C19.5 16.3 19.6 16.6 19.6 16.9C19.6 17.1 19.5 17.3 19.5 17.5C19.4 17.7 19.3 17.8 19.2 18C19 18.1 18.9 18.2 18.7 18.3C18.5 18.4 18.3 18.4 18.2 18.4Z"],
   mail: ["M20 4H4C3.47 4 2.96 4.21 2.59 4.59C2.21 4.96 2 5.47 2 6V18C2 18.53 2.21 19.04 2.59 19.41C2.96 19.79 3.47 20 4 20H20C20.53 20 21.04 19.79 21.41 19.41C21.79 19.04 22 18.53 22 18V6C22 5.47 21.79 4.96 21.41 4.59C21.04 4.21 20.53 4 20 4ZM20 8L12 13L4 8V6L12 11L20 6V8Z"],
   help: ["M12 23.5C11.2 23.5 10.43 23.18 9.86 22.61L8.35 21.1C8.32 21.08 8.29 21.05 8.25 21.04C8.21 21.02 8.18 21.02 8.14 21.02H6C5.19 21.02 4.43 20.69 3.86 20.13C3.29 19.56 2.98 18.79 2.98 17.99V15.85C2.98 15.81 2.97 15.77 2.96 15.73C2.94 15.7 2.92 15.66 2.89 15.64L1.38 14.14C0.82 13.57 0.5 12.8 0.5 12C0.5 11.2 0.82 10.43 1.38 9.86L2.89 8.35C2.92 8.32 2.94 8.29 2.96 8.25C2.97 8.22 2.98 8.18 2.98 8.14V6C2.98 5.2 3.3 4.43 3.87 3.86C4.44 3.3 5.2 2.98 6.01 2.98H8.15C8.19 2.98 8.23 2.97 8.26 2.96C8.3 2.94 8.33 2.92 8.36 2.89L9.86 1.39C10.43 0.82 11.2 0.5 12 0.5C12.8 0.5 13.57 0.82 14.14 1.39L15.65 2.89C15.68 2.92 15.71 2.94 15.75 2.96C15.79 2.97 15.82 2.98 15.86 2.98H18C18.81 2.98 19.57 3.3 20.14 3.87C20.71 4.44 21.02 5.21 21.02 6.01V8.15C21.02 8.19 21.03 8.23 21.04 8.26C21.06 8.3 21.08 8.33 21.11 8.36L22.62 9.86C23.18 10.43 23.5 11.2 23.5 12C23.5 12.8 23.18 13.57 22.62 14.14L21.11 15.65C21.08 15.68 21.06 15.71 21.04 15.75C21.03 15.78 21.02 15.82 21.02 15.86V18C21.02 18.4 20.95 18.79 20.79 19.16C20.64 19.53 20.42 19.86 20.14 20.14C19.85 20.42 19.52 20.65 19.15 20.8C18.79 20.95 18.39 21.03 17.99 21.03H15.85C15.81 21.03 15.77 21.04 15.74 21.05C15.7 21.06 15.67 21.09 15.64 21.11L14.14 22.61C13.57 23.18 12.8 23.5 12 23.5V23.5ZM6.01 4.58C5.63 4.59 5.27 4.74 5 5C4.74 5.27 4.58 5.63 4.58 6.01V8.15C4.58 8.4 4.54 8.65 4.44 8.88C4.35 9.11 4.2 9.32 4.03 9.5L2.52 10.99C2.25 11.26 2.1 11.62 2.1 12C2.1 12.38 2.25 12.74 2.52 13L4.03 14.51C4.2 14.69 4.35 14.9 4.44 15.13C4.54 15.36 4.58 15.61 4.58 15.86V18C4.59 18.38 4.74 18.73 5.01 19C5.27 19.26 5.63 19.41 6.01 19.41H8.15C8.4 19.41 8.65 19.46 8.88 19.55C9.11 19.65 9.32 19.79 9.5 19.97L11 21.48C11.27 21.74 11.63 21.89 12.01 21.89C12.39 21.89 12.75 21.74 13.02 21.48L14.53 19.97C14.7 19.79 14.91 19.65 15.14 19.55C15.38 19.46 15.62 19.41 15.87 19.41H18.02C18.39 19.41 18.75 19.26 19.02 18.99C19.29 18.73 19.44 18.37 19.44 17.99V15.85C19.44 15.6 19.49 15.35 19.58 15.12C19.68 14.89 19.82 14.68 20 14.5L21.51 12.99C21.77 12.73 21.92 12.37 21.92 11.99C21.92 11.61 21.77 11.25 21.51 10.98L19.97 9.48C19.8 9.31 19.66 9.1 19.56 8.87C19.46 8.64 19.42 8.39 19.42 8.14V6C19.41 5.62 19.26 5.26 18.99 5C18.73 4.74 18.37 4.59 17.99 4.58H15.85C15.35 4.58 14.86 4.38 14.5 4.03L13.01 2.52C12.74 2.25 12.38 2.1 12 2.1C11.62 2.1 11.26 2.25 10.99 2.52L9.48 4.03C9.31 4.21 9.1 4.35 8.87 4.44C8.63 4.54 8.39 4.59 8.14 4.58H6.01ZM13.13 14.84V13.96C13.13 13.73 13.19 13.5 13.3 13.3C13.42 13.1 13.58 12.94 13.79 12.83C14.33 12.57 14.79 12.17 15.12 11.67C15.45 11.17 15.65 10.59 15.68 9.99C15.71 9.39 15.58 8.8 15.3 8.27C15.02 7.73 14.61 7.29 14.1 6.97C13.58 6.65 13 6.48 12.4 6.47C11.8 6.46 11.21 6.61 10.68 6.9C10.16 7.2 9.73 7.63 9.43 8.15C9.13 8.67 8.97 9.26 8.98 9.86C8.98 10.07 9.07 10.28 9.22 10.43C9.37 10.58 9.57 10.66 9.78 10.66C10 10.66 10.2 10.58 10.35 10.43C10.5 10.28 10.59 10.07 10.59 9.86C10.59 9.6 10.64 9.35 10.75 9.12C10.86 8.89 11.01 8.69 11.21 8.52C11.39 8.34 11.61 8.2 11.86 8.12C12.1 8.03 12.36 8.01 12.62 8.03C12.88 8.06 13.12 8.15 13.34 8.28C13.56 8.42 13.75 8.6 13.89 8.82C14.03 9.03 14.12 9.28 14.16 9.54C14.19 9.79 14.17 10.05 14.09 10.3C14.01 10.54 13.88 10.77 13.7 10.96C13.53 11.15 13.31 11.29 13.07 11.39C12.6 11.63 12.2 11.99 11.92 12.45C11.64 12.9 11.5 13.43 11.51 13.96V14.84C11.51 15.06 11.59 15.26 11.74 15.41C11.89 15.56 12.1 15.65 12.31 15.65C12.52 15.65 12.73 15.56 12.88 15.41C13.03 15.26 13.11 15.06 13.11 14.84H13.13ZM12.33 16.82C12.17 16.82 12.02 16.87 11.88 16.95C11.75 17.04 11.64 17.17 11.58 17.31C11.52 17.46 11.5 17.62 11.53 17.78C11.56 17.94 11.64 18.08 11.75 18.19C11.87 18.31 12.01 18.38 12.17 18.41C12.32 18.44 12.49 18.43 12.63 18.37C12.78 18.3 12.91 18.2 12.99 18.07C13.08 17.93 13.13 17.78 13.12 17.62C13.12 17.41 13.04 17.2 12.89 17.06C12.74 16.91 12.54 16.82 12.33 16.82V16.82Z"],
@@ -559,6 +820,8 @@ const TOI_DANH = [
   [321, "Tội đánh bạc", "Đánh bạc", 3],
 ];
 OPTIONS.toiDanh = TOI_DANH.map((t) => `Điều ${t[0]}. ${t[1]}`);
+OPTIONS.hinhThucLuaDao = ["Giả danh cơ quan Công an", "Lừa đảo đầu tư tài chính", "Lừa đảo mua bán hàng online", "Chiếm đoạt tài khoản mạng xã hội", "Tuyển cộng tác viên online", "Lừa đảo tình cảm", "Khác"];
+OPTIONS.thongQuaDang = ["Mạng xã hội", "Ứng dụng nhắn tin", "Website", "Cuộc gọi / SMS", "Email", "Ứng dụng di động", "Khác"];
 /* Mức độ gợi ý theo khoản (người dùng vẫn sửa được) */
 const MUCDO_KHOAN = ["Ít nghiêm trọng", "Nghiêm trọng", "Rất nghiêm trọng", "Đặc biệt nghiêm trọng"];
 /* Đơn vị hành chính: sau sáp nhập (2 cấp) và trước sáp nhập (kèm quận/huyện) */
@@ -597,6 +860,7 @@ const MENU = [
   { title: "Vụ án", items: [{ label: "Quản lý vụ án", icon: "cube" }] },
   { title: "Khiếu nại, tố cáo", items: [{ label: "Quản lý khiếu nại, tố cáo", icon: "scan" }] },
   { title: "Báo cáo đề xuất & ký số", items: [{ label: "Quản lý tờ trình", icon: "layers" }, { label: "Quản lý cấp số", icon: "data" }] },
+  { title: "Thống kê", items: [{ label: "Tra cứu tổng hợp", icon: "search", href: "tra-cuu-tong-hop.html", page: "tracuu" }, { label: "Báo cáo thống kê", icon: "chart" }] },
   { title: "Hệ thống", items: [{ label: "Chọn phân hệ", icon: "switch" }, { label: "Cấu hình giao diện", icon: "grid" }] },
 ];
 const PAGE = document.body.dataset.page;
@@ -748,7 +1012,7 @@ $("#f_nguon").addEventListener("change", (e) => {
 });
 
 /* ================= Danh sách con: helpers ================= */
-const store = { ppl: [], toi: [], dd: [], tl: [] };
+const store = { ppl: [], toi: [], dd: [], tl: [], kgm: [] };
 let dirty = false;
 /* setTimeout: chờ các xử lý khác (bỏ trạng thái lỗi) chạy xong rồi mới cập nhật menu */
 form.addEventListener("input", () => { dirty = true; setTimeout(updateNav); });
@@ -841,25 +1105,11 @@ const GRID = {
       { k: "ten", l: "Họ tên/ Tên cơ quan, tổ chức", req: (r) => r.type !== "refuse" },
     ],
   },
-  toi: {
-    minW: 760, err: "Vui lòng thêm ít nhất một tội danh, hoặc chọn “Chưa rõ hành vi”",
-    cols: [
-      { k: "toi", l: "Tội danh (BLHS 2015)", t: "select", req: true, opts: () => OPTIONS.toiDanh, ph: "Chọn tội danh", onChange: (r) => { r.khoan = ""; r.mucDo = ""; } },
-      { k: "khoan", l: "Khoản", t: "select", w: 130, opts: (r) => KHOAN(r.toi), ph: "Chọn khoản", dis: (r) => !r.toi,
-        onChange: (r) => { const k = parseInt(String(r.khoan).replace(/\D/g, ""), 10); r.mucDo = k ? MUCDO_KHOAN[Math.min(k, 4) - 1] : ""; } },
-      { k: "mucDo", l: "Mức độ", t: "select", w: 190, opts: () => OPTIONS.mucDo, ph: "Chọn mức độ" },
-      { k: "chinh", l: "Hành vi chính", t: "radio", w: 116 },
-    ],
-  },
-  /* Mục 4: dòng được kiểm tra ngay khi bấm "Thêm" ở vùng nhập → bảng chỉ xem (xem ddHtml), không có ô bắt buộc trong bảng */
+  /* Mục 3, 4, 6, 7: vùng nhập phía trên bảng (theo chuẩn Mục 4) → bảng chỉ xem/sửa/xóa */
+  toi: { cols: [], err: "Vui lòng thêm ít nhất một tội danh, hoặc chọn “Chưa rõ hành vi”" },
   dd: { cols: [] },
-  tl: {
-    minW: 720,
-    cols: [
-      { k: "file", l: "Tệp tài liệu", t: "file", req: true, w: 360 },
-      { k: "noiDung", l: "Nội dung tài liệu", t: "text", ph: "Nhập nội dung tài liệu" },
-    ],
-  },
+  tl: { cols: [] },
+  kgm: { cols: [] },
 };
 const fv = (f, r) => (typeof f === "function" ? f(r) : f);
 const isReq = (c, r) => (typeof c.req === "function" ? c.req(r) : !!c.req);
@@ -933,6 +1183,38 @@ function ddHtml() {
   }).join("") : `<tr class="tm-empty"><td colspan="6">Chưa có bản ghi</td></tr>`;
   return `<table style="min-width:960px"><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
+function toiHtml() {
+  const errEmpty = $("#secToi").classList.contains("invalid") && !$("#ckChuaRo").checked && !store.toi.length;
+  const head = `<tr><th class="c-no">STT</th><th>Nội dung</th><th style="width:90px">Khoản</th><th style="width:90px">Điều</th><th style="width:100px">BLHS năm</th><th class="c" style="width:116px">Hành vi chính</th><th class="c-act">Thao tác</th></tr>`;
+  const body = store.toi.length ? store.toi.map((r, i) => {
+    const t = toiInfo(r.toi) || ["", r.toi || "", "", 0];
+    const ndTxt = t[1] ? t[1].replace(/^Tội\s+/i, (m) => m[0] === "T" ? "" : "").replace(/^[a-zà-ỹđ]/, (c) => c.toUpperCase()) : r.toi;
+    const khNum = r.khoan ? String(r.khoan).replace(/^Khoản\s*/i, "") : "";
+    return `<tr${i === toiEdit ? ' class="sel"' : ""}><td class="c-no">${i + 1}</td><td>${cellTxt(ndTxt)}</td><td>${cellTxt(khNum)}</td><td>${cellTxt(t[0] ? String(t[0]) : "")}</td><td>${cellTxt(r.blhs || "2015")}</td>`
+      + `<td class="c"><input type="checkbox" class="tm-ck" data-toimain="${i}"${r.chinh ? " checked" : ""} aria-label="Hành vi chính – dòng ${i + 1}" /></td>`
+      + `<td class="c-act"><div class="pl-acts"><button type="button" class="del-btn ed-btn" data-toiedit="${i}" aria-label="Sửa dòng ${i + 1}" title="Sửa">${icon("edit", 16)}</button>`
+      + `<button type="button" class="del-btn pl-del" data-toidel="${i}" aria-label="Xóa dòng ${i + 1}" title="Xóa">${icon("trash", 16)}</button></div></td></tr>`;
+  }).join("") : `<tr class="tm-empty${errEmpty ? " err" : ""}"><td colspan="7">${errEmpty ? icon("alert", 14) + esc(GRID.toi.err) : "Chưa có bản ghi"}</td></tr>`;
+  return `<table style="min-width:860px"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+function tlHtml() {
+  const head = `<tr><th class="c-no">STT</th><th style="width:320px">Tên tài liệu</th><th>Nội dung</th><th class="c-act">Thao tác</th></tr>`;
+  const body = store.tl.length ? store.tl.map((r, i) => `<tr><td class="c-no">${i + 1}</td>`
+    + `<td><span class="tm-file">${icon("document", 15)}<span class="tm-file-name">${esc(r.file ? r.file.name : r.ten || "")}</span></span></td>`
+    + `<td>${cellTxt(r.noiDung)}</td>`
+    + `<td class="c-act"><div class="pl-acts"><button type="button" class="del-btn pl-del" data-tldel="${i}" aria-label="Xóa tài liệu ${i + 1}" title="Xóa">${icon("trash", 16)}</button></div></td></tr>`).join("")
+    : `<tr class="tm-empty"><td colspan="4">Chưa có bản ghi</td></tr>`;
+  return `<table style="min-width:720px"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+function kgmHtml() {
+  const head = `<tr><th class="c-no">STT</th><th style="width:250px">Hình thức lừa đảo</th><th style="width:250px">Thông qua dạng</th><th style="width:250px">Tên</th><th>Ghi chú</th><th class="c-act">Thao tác</th></tr>`;
+  const body = store.kgm.length ? store.kgm.map((r, i) => `<tr${i === kgmEdit ? ' class="sel"' : ""}><td class="c-no">${i + 1}</td>`
+    + `<td>${cellTxt(r.hinhThuc)}</td><td>${cellTxt(r.thongQua)}</td><td>${cellTxt(r.ten)}</td><td>${cellTxt(r.ghiChu)}</td>`
+    + `<td class="c-act"><div class="pl-acts">`   /* theo ảnh mẫu: chỉ có nút Xóa */
+    + `<button type="button" class="del-btn pl-del" data-kgmdel="${i}" aria-label="Xóa dòng ${i + 1}" title="Xóa">${icon("trash", 16)}</button></div></td></tr>`).join("")
+    : `<tr class="tm-empty"><td colspan="6">Chưa có bản ghi</td></tr>`;
+  return `<table style="min-width:860px"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
 function renderGrid(t) {
   const g = GRID[t], rows = store[t], box = $("#tbl-" + t), sec = box.closest(".tm-sec");
   /* Mục 2: chưa thêm ai → ẩn bảng trống; nếu đã bấm Lưu mà vẫn trống → chỉ hiện dòng báo lỗi */
@@ -942,10 +1224,13 @@ function renderGrid(t) {
     box.innerHTML = empty ? (err ? `<div class="tm-ppl-err">${icon("alert", 14)}${esc(g.err)}</div>` : "") : `<div class="pl-list">${pplListHtml(rows)}</div>`;
     setTimeout(updateNav); return;
   }
+  if (t === "toi") { box.innerHTML = toiHtml(); setTimeout(updateNav); return; }
   if (t === "dd") { box.innerHTML = ddHtml(); setTimeout(updateNav); return; }
+  if (t === "tl") { box.innerHTML = tlHtml(); setTimeout(updateNav); return; }
+  if (t === "kgm") { box.innerHTML = kgmHtml(); setTimeout(updateNav); return; }
   const head = `<tr><th class="c-no">#</th>`
     + g.cols.map((c) => `<th${c.w ? ` style="width:${c.w}px"` : ""}${c.t === "radio" ? ' class="c"' : ""}>${esc(fv(c.l, {}))}${c.req ? '<span class="req">*</span>' : ""}</th>`).join("")
-    + `<th class="c-del"><span class="sr">Xóa</span></th></tr>`;
+    + `<th class="c-del">Thao tác</th></tr>`;
   const errEmpty = sec.classList.contains("invalid") && g.err;
   const body = rows.length
     ? rows.map((r, i) => `<tr><td class="c-no">${i + 1}</td>`
@@ -1004,23 +1289,137 @@ form.addEventListener("change", (e) => {
   if (c.onChange) c.onChange(r);
   rerender(t, el);
 });
-/* Tệp tài liệu cho từng dòng */
-const fileIn = $("#f_file");
-fileIn.addEventListener("change", () => {
-  const f = fileIn.files[0], i = +fileIn.dataset.i; if (!f || !store.tl[i]) return;
-  store.tl[i].file = f; if (store.tl[i]._bad) store.tl[i]._bad.delete("file");
-  fileIn.value = ""; dirty = true; renderGrid("tl");
-  const b = $(`#tbl-tl [data-pick="${i}"]`); if (b) b.focus();
+/* ================= Mục 3: Căn cứ hành vi (chuẩn Mục 4 + Figma 658:34956) ================= */
+let toiEdit = null;
+const tBlhs = $("#t_blhs"), tToi = $("#t_toi"), tKhoan = $("#t_khoan"), tMucDo = $("#t_mucDo");
+function toiFillKhoan() {
+  const ks = KHOAN(tToi.value), cur = tKhoan.value;
+  tKhoan.disabled = !ks.length;
+  tKhoan.innerHTML = `<option value="">Chọn khoản</option>` + ks.map((k) => `<option>${esc(k)}</option>`).join("");
+  tKhoan.value = ks.includes(cur) ? cur : "";
+  syncFF(tKhoan);
+}
+function toiErrMsg(msg) { const e = $("#toiErr"); e.hidden = !msg; e.innerHTML = msg ? icon("alert", 14) + esc(msg) : ""; }
+function toiMode(i) {
+  toiEdit = i;
+  $("#toiAddT").textContent = i == null ? "Thêm" : "Cập nhật";
+  $("#toiCancel").hidden = i == null;
+  renderGrid("toi");
+}
+function toiLoad(r) {
+  tBlhs.value = (r && r.blhs) || "2015"; syncFF(tBlhs);
+  setVal(tToi, r ? r.toi : ""); toiFillKhoan();
+  setVal(tKhoan, r ? r.khoan : "");
+  setVal(tMucDo, r ? r.mucDo : "");
+  $$("#toiInput .ff.invalid").forEach((f) => f.classList.remove("invalid"));
+  toiErrMsg("");
+}
+tToi.addEventListener("change", () => {
+  toiFillKhoan(); setVal(tMucDo, "");
+  tToi.closest(".ff").classList.remove("invalid"); toiErrMsg("");
 });
-
-/* Căn cứ hành vi: "Chưa rõ hành vi" thì khóa bảng tội danh */
+tKhoan.addEventListener("change", () => {
+  const k = parseInt(String(tKhoan.value).replace(/\D/g, ""), 10);
+  if (k) setVal(tMucDo, MUCDO_KHOAN[Math.min(k, 4) - 1]);
+});
+$("#toiAdd").addEventListener("click", () => {
+  if (!tToi.value) { tToi.closest(".ff").classList.add("invalid"); toiErrMsg("Vui lòng chọn hành vi theo Bộ luật Hình sự."); tToi.focus(); return; }
+  const row = { blhs: tBlhs.value || "2015", toi: tToi.value, khoan: tKhoan.value, mucDo: tMucDo.value,
+    chinh: toiEdit != null ? store.toi[toiEdit].chinh : !store.toi.some((x) => x.chinh) };
+  if (toiEdit != null) store.toi[toiEdit] = row; else store.toi.push(row);
+  $("#secToi").classList.remove("invalid"); dirty = true;
+  toiEdit = null; toiMode(null); toiLoad(null); tToi.focus();
+});
+$("#toiCancel").addEventListener("click", () => { toiMode(null); toiLoad(null); });
+form.addEventListener("click", (e) => {
+  const ed = e.target.closest("[data-toiedit]");
+  if (ed) { const i = +ed.dataset.toiedit; toiMode(i); toiLoad(store.toi[i]); tToi.focus(); return; }
+  const del = e.target.closest("[data-toidel]");
+  if (del) {
+    const i = +del.dataset.toidel, wasMain = store.toi[i] && store.toi[i].chinh;
+    store.toi.splice(i, 1);
+    if (toiEdit === i) { toiMode(null); toiLoad(null); } else if (toiEdit != null && toiEdit > i) toiEdit--;
+    if (wasMain && store.toi.length) store.toi[0].chinh = true;
+    dirty = true; renderGrid("toi");
+  }
+});
+form.addEventListener("change", (e) => {
+  const m = e.target.dataset && e.target.dataset.toimain;
+  if (m != null) { store.toi.forEach((r, j) => (r.chinh = j === +m)); renderGrid("toi"); }
+});
+/* Căn cứ hành vi: "Chưa rõ hành vi" thì khóa vùng nhập & bảng tội danh */
 $("#ckChuaRo").addEventListener("change", (e) => {
   const on = e.target.checked;
   $("#secToi").classList.toggle("off", on);
-  $('[data-add="toi"]').disabled = on;
-  if (on) $("#secToi").classList.remove("invalid");
+  if (on) { $("#secToi").classList.remove("invalid"); toiErrMsg(""); }
   renderGrid("toi");
 });
+
+/* ================= Mục 6: Tài liệu (chuẩn Mục 4 + Figma 658:35241) ================= */
+const fileIn = $("#f_file");
+let tlPendingFile = null;
+function tlErrMsg(msg) { const e = $("#tlErr"); e.hidden = !msg; e.innerHTML = msg ? icon("alert", 14) + esc(msg) : ""; }
+$("#tlPick").addEventListener("click", () => fileIn.click());
+fileIn.addEventListener("change", () => {
+  const f = fileIn.files[0]; if (!f) return;
+  tlPendingFile = f; $("#tl_ten").value = f.name;
+  $("#tl_ten").closest(".ff").classList.remove("invalid"); tlErrMsg("");
+  fileIn.value = "";
+});
+$("#tlAdd").addEventListener("click", () => {
+  if (!tlPendingFile) { $("#tl_ten").closest(".ff").classList.add("invalid"); tlErrMsg("Vui lòng bấm “Chọn tệp” trước khi thêm tài liệu."); $("#tlPick").focus(); return; }
+  store.tl.push({ file: tlPendingFile, ten: tlPendingFile.name, noiDung: $("#tl_noiDung").value.trim() });
+  tlPendingFile = null; $("#tl_ten").value = ""; $("#tl_noiDung").value = ""; tlErrMsg("");
+  dirty = true; renderGrid("tl"); $("#tl_noiDung").focus();
+});
+form.addEventListener("click", (e) => {
+  const del = e.target.closest("[data-tldel]");
+  if (del) { store.tl.splice(+del.dataset.tldel, 1); dirty = true; renderGrid("tl"); }
+});
+
+/* ================= Mục 7: Không gian mạng (chuẩn Mục 4 + Figma 658:35318) ================= */
+let kgmEdit = null;
+const kHT = $("#k_hinhThuc"), kTQ = $("#k_thongQua"), kTen = $("#k_ten"), kGC = $("#k_ghiChu");
+function kgmErrMsg(msg) { const e = $("#kgmErr"); e.hidden = !msg; e.innerHTML = msg ? icon("alert", 14) + esc(msg) : ""; }
+function kgmSyncShow() {
+  const show = $("#f_kgm").value === "Có";
+  $("#kgmExtra").hidden = !show;
+  $("#tbl-kgm").hidden = !show;
+  $("#kgmLine").classList.toggle("on", show);
+  $$("#kgmLine > .kgm-x").forEach((f) => { f.hidden = !show; });
+}
+function kgmMode(i) {
+  kgmEdit = i;
+  $("#kgmAddT").textContent = i == null ? "Thêm" : "Cập nhật";
+  $("#kgmCancel").hidden = i == null;
+  renderGrid("kgm");
+}
+function kgmLoad(r) {
+  setVal(kHT, r ? r.hinhThuc : ""); setVal(kTQ, r ? r.thongQua : "");
+  kTen.value = r ? r.ten || "" : ""; kGC.value = r ? r.ghiChu || "" : "";
+  $$("#kgmLine > .kgm-x.invalid, #kgmExtra .ff.invalid").forEach((f) => f.classList.remove("invalid"));
+  kgmErrMsg("");
+}
+$("#f_kgm").addEventListener("change", kgmSyncShow);
+kHT.addEventListener("change", () => { kHT.closest(".ff").classList.remove("invalid"); kgmErrMsg(""); });
+$("#kgmAdd").addEventListener("click", () => {
+  if (!kHT.value) { kHT.closest(".ff").classList.add("invalid"); kgmErrMsg("Vui lòng chọn hình thức lừa đảo qua mạng."); kHT.focus(); return; }
+  const row = { hinhThuc: kHT.value, thongQua: kTQ.value, ten: kTen.value.trim(), ghiChu: kGC.value.trim() };
+  if (kgmEdit != null) store.kgm[kgmEdit] = row; else store.kgm.push(row);
+  dirty = true; kgmEdit = null; kgmMode(null); kgmLoad(null); kHT.focus();
+});
+$("#kgmCancel").addEventListener("click", () => { kgmMode(null); kgmLoad(null); });
+form.addEventListener("click", (e) => {
+  const ed = e.target.closest("[data-kgmedit]");
+  if (ed) { const i = +ed.dataset.kgmedit; kgmMode(i); kgmLoad(store.kgm[i]); kHT.focus(); return; }
+  const del = e.target.closest("[data-kgmdel]");
+  if (del) {
+    const i = +del.dataset.kgmdel; store.kgm.splice(i, 1);
+    if (kgmEdit === i) { kgmMode(null); kgmLoad(null); } else if (kgmEdit != null && kgmEdit > i) kgmEdit--;
+    dirty = true; renderGrid("kgm");
+  }
+});
+kgmSyncShow();
 
 /* ================= Thời gian xảy ra (chung cho vụ việc) ================= */
 const gioXR = $("#f_gioXR"), ngayXR = $("#f_ngayXR"), gioDen = $("#f_gioDen"), ngayDen = $("#f_ngayDen");
@@ -1180,7 +1579,7 @@ form.addEventListener("submit", (e) => {
   }));
   renderAllGrids();
   const gridBad = $$(".tm-itable .control.invalid, .tm-itable .tm-filecell.invalid [data-pick]");
-  const firstBad = [...bad, ...gridBad, noPpl && $("[data-party]"), noToi && $('[data-add="toi"]')].filter(Boolean)
+  const firstBad = [...bad, ...gridBad, noPpl && $("[data-party]"), noToi && $("#t_toi")].filter(Boolean)
     .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
   if (firstBad) {
     const n = bad.length + nCell + noPpl + noToi;
@@ -1263,19 +1662,26 @@ function pfSet(el, v) {
 $$("select[data-opts]", pm).forEach((s) => { s.innerHTML = `<option value=""></option>` + OPTIONS[s.dataset.opts].map((o) => `<option>${esc(o)}</option>`).join(""); });
 pmF("vaiTro").innerHTML = `<option value=""></option>` + ROLE.person.map((o) => `<option>${esc(o)}</option>`).join("");
 $$(".pf > .control", pm).forEach((el) => {
-  const lb = el.parentElement.querySelector("label").firstChild.textContent.trim();
+  const lbl = el.parentElement.querySelector("label");
+  const lb = lbl ? lbl.firstChild.textContent.trim() : "";
   const low = /^[A-ZĐÂ][a-zà-ỹđ]/.test(lb) ? lb[0].toLowerCase() + lb.slice(1) : lb;
   if (el.tagName === "SELECT") el.options[0].textContent = "Chọn " + low;
   else if (el.dataset.type === "date") el.placeholder = "dd/mm/yyyy";
   else el.placeholder = "Nhập " + low;
 });
-$$(".pm-chev", pm).forEach((c) => { c.innerHTML = icon("chevDown", 16); });
-pmF("vaiTro").options[0].textContent = "Chọn vai trò người tham gia tố tụng *"; /* ô không có nhãn → đánh dấu bắt buộc ngay trong gợi ý */
+/* Đóng/mở từng nhóm fieldset trong popup người liên quan và cơ quan, tổ chức */
+$$("[data-fs-toggle]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const fs = btn.closest(".pm-fs"), closed = fs.classList.toggle("closed");
+    btn.setAttribute("aria-expanded", String(!closed));
+    btn.querySelector(".pm-fs-ic").innerHTML = icon(closed ? "plus" : "minus", 16);
+  });
+});
 
 /* ---- Địa chỉ: Số nhà · Phường/Xã · Tỉnh/TP · Quốc gia + dòng "Trước đây là" (dùng chung cho popup người & cơ quan, tổ chức) ---- */
 const fmtAddr = (a) => (a ? [a.so, a.xa, a.tinh, a.qg && a.qg !== "Việt Nam" ? a.qg : ""].filter(Boolean).join(", ") : "");
 /* box: ô chứa bảng · ck: checkbox "trước sáp nhập" · defs: danh sách loại địa chỉ · pre: tiền tố id · get(): đối tượng địa chỉ hiện tại · dirty(): đánh dấu đã sửa */
-function addrCtl({ box, ck, defs, pre, get, dirty }) {
+function addrCtl({ box, ck, defs, pre, get, dirty, layout }) {
   const xaList = () => (ck.checked ? XA_CU : XA_MOI);
   const tinhOfXa = (xa) => Object.keys(xaList()).find((t) => xaList()[t].includes(xa)) || "";
   function prevLine(a) {
@@ -1286,6 +1692,26 @@ function addrCtl({ box, ck, defs, pre, get, dirty }) {
   }
   function render() {
     const st = get(), cu = ck.checked, xaL = cu ? "Phường/Xã (cũ)" : "Phường/Xã";
+    if (layout === "figma") {
+      const rows = defs.map((d, i) => {
+        const a = st[d.k], vn = a.qg === "Việt Nam", prev = prevLine(a), hasPrev = prev !== "—";
+        const xaOpts = a.tinh ? (xaList()[a.tinh] || []).map((x) => `<option${x === a.xa ? " selected" : ""}>${esc(x)}</option>`).join("")
+          : Object.keys(xaList()).map((t) => `<optgroup label="${esc(t)}">${xaList()[t].map((x) => `<option>${esc(x)}</option>`).join("")}</optgroup>`).join("");
+        const sel = (f, lbl, ph, opts, dis) => `<select class="control${a[f] ? "" : " is-empty"}" id="${pre}_${d.k}_${f}" data-a="${d.k}" data-f="${f}" aria-label="${esc(d.l)} – ${lbl}"${dis ? " disabled" : ""}><option value="">${ph}</option>${opts}</select>`;
+        const cpBtn = d.copy ? `<button type="button" class="pm-copy" data-copy="${d.k}" title="Lấy theo ${esc(defs[i - 1].l)}" aria-label="${esc(d.l)}: lấy theo ${esc(defs[i - 1].l)}">${icon("copy", 15)}</button>` : "";
+        return `<tr${hasPrev ? ' class="has-prev"' : ""}>
+          <td class="c-lbl">${d.l}</td>
+          <td class="c-cp">${cpBtn}</td>
+          <td><input class="control" id="${pre}_${d.k}_so" data-a="${d.k}" data-f="so" value="${esc(a.so || "")}" placeholder="Nhập số nhà, đường, phố" aria-label="${esc(d.l)} – Số nhà, đường, phố" /></td>
+          <td>${sel("xa", xaL, "Chọn phường/xã", xaOpts, !vn)}</td>
+          <td>${sel("tinh", "Tỉnh/TP", "Chọn tỉnh/TP", OPTIONS.tinh.map((x) => `<option${x === a.tinh ? " selected" : ""}>${esc(x)}</option>`).join(""), !vn)}</td>
+          <td>${sel("qg", "Quốc gia", "Chọn quốc gia", OPTIONS.quocGia.map((x) => `<option${x === a.qg ? " selected" : ""}>${esc(x)}</option>`).join(""), false)}</td>
+        </tr>${hasPrev ? `<tr class="pm-prev-row"><td colspan="2"></td><td colspan="4"><b>${cu ? "Nay là:" : "Trước đây là:"}</b><span>${esc(prev)}</span></td></tr>` : ""}`;
+      }).join("");
+      box.innerHTML = `<div class="pm-addr-tbl"><table><thead><tr><th class="c-lbl">Loại địa chỉ</th><th class="c-cp" aria-label="Sao chép"></th><th>Số nhà, đường, phố</th><th style="width:170px">${xaL}</th><th style="width:155px">Tỉnh/TP</th><th style="width:125px">Quốc gia</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      $$("select", box).forEach((el) => { if (el.dataset.f === "xa" && st[el.dataset.a].xa) el.value = st[el.dataset.a].xa; });
+      return;
+    }
     const head = `<div class="pm-addr-h" aria-hidden="true"><span>Loại địa chỉ</span><span></span><span>Số nhà, đường, phố</span><span>${xaL}</span><span>Tỉnh/TP</span><span>Quốc gia</span></div>`;
     box.innerHTML = head + defs.map((d, i) => {
       const a = st[d.k], vn = a.qg === "Việt Nam";
@@ -1322,26 +1748,25 @@ function addrCtl({ box, ck, defs, pre, get, dirty }) {
   ck.addEventListener("change", () => { const st = get(); defs.forEach((d) => { st[d.k].xa = ""; }); dirty(); render(); });
   return render;
 }
-const renderAddr = addrCtl({ box: $("#pmAddr"), ck: $("#pmDCCu"), defs: PM_ADDR, pre: "pa", get: () => pmAddr, dirty: () => { pmDirty = true; } });
+const renderAddr = addrCtl({ box: $("#pmAddr"), ck: $("#pmDCCu"), defs: PM_ADDR, pre: "pa", get: () => pmAddr, dirty: () => { pmDirty = true; }, layout: "figma" });
 
 /* ---- Mối quan hệ: bảng nhập trực tiếp ---- */
 const REL_COLS = [
   { k: "hoTen", l: "Họ tên", ph: "Nhập họ tên" },
-  { k: "namSinh", l: "Năm sinh", w: 100, ph: "yyyy", mode: "numeric" },
+  { k: "namSinh", l: "Năm sinh", w: 120, ph: "yyyy", mode: "numeric" },
   { k: "gioiTinh", l: "Giới tính", w: 110, opts: "gioiTinh", ph: "Chọn" },
-  { k: "cccd", l: "CCCD/CMT", w: 150, ph: "Nhập số CCCD", mode: "numeric" },
-  { k: "quanHe", l: "Quan hệ", w: 130, opts: "quanHe", ph: "Chọn" },
+  { k: "cccd", l: "CCCD/CMT", w: 170, ph: "Nhập số CCCD", mode: "numeric" },
+  { k: "quanHe", l: "Quan hệ", w: 150, opts: "quanHe", ph: "Chọn" },
   { k: "noiO", l: "Nơi ở hiện nay", ph: "Nhập nơi ở" },
 ];
 function renderRel() {
-  const head = `<tr><th class="c-no">TT</th>${REL_COLS.map((c) => `<th${c.w ? ` style="width:${c.w}px"` : ""}>${c.l}</th>`).join("")}<th class="c-del">Thao tác</th></tr>`;
+  const head = `<tr><th class="c-no" style="width:64px">TT</th>${REL_COLS.map((c) => `<th${c.w ? ` style="width:${c.w}px"` : ""}>${c.l}</th>`).join("")}<th class="c-del" style="width:110px">Thao tác</th></tr>`;
   const body = pmRel.length ? pmRel.map((r, i) => `<tr><td class="c-no">${i + 1}</td>${REL_COLS.map((c) => `<td>${c.opts
     ? `<select class="control${r[c.k] ? "" : " is-empty"}" data-rel="${i}" data-k="${c.k}" aria-label="${c.l} – dòng ${i + 1}"><option value="">${c.ph}</option>${OPTIONS[c.opts].map((o) => `<option${o === r[c.k] ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
     : `<input class="control" data-rel="${i}" data-k="${c.k}" value="${esc(r[c.k] || "")}" placeholder="${c.ph}"${c.mode ? ` inputmode="${c.mode}"` : ""} aria-label="${c.l} – dòng ${i + 1}" />`}</td>`).join("")}
     <td class="c-del"><button type="button" class="del-btn" data-reldel="${i}" aria-label="Xóa dòng ${i + 1}" title="Xóa">${icon("trash", 16)}</button></td></tr>`).join("")
     : `<tr class="tm-empty"><td colspan="${REL_COLS.length + 2}">Chưa có dữ liệu</td></tr>`;
-  $("#pmRel").innerHTML = `<table style="min-width:900px"><thead>${head}</thead><tbody>${body}</tbody></table>`;
-  $("#pmRelCnt").textContent = pmRel.length || "";
+  $("#pmRel").innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
 $("#pmRelAdd").addEventListener("click", () => { pmRel.push({}); pmDirty = true; renderRel(); $("#pmRel tbody tr:last-child .control").focus(); });
 $("#pmRel").addEventListener("input", (e) => { const el = e.target; if (el.dataset.rel != null) { pmRel[+el.dataset.rel][el.dataset.k] = el.value; if (el.tagName === "SELECT") el.classList.toggle("is-empty", !el.value); } });
@@ -1375,39 +1800,18 @@ pm.addEventListener("change", (e) => {
   const el = e.target; if (!el.id || !el.id.startsWith("p_")) return;
   if (el.tagName === "SELECT") el.classList.toggle("is-empty", !el.value);
   pfSync(el); pmDirty = true; if (el.value) el.closest(".pf").classList.remove("invalid"); pmRules();
-  if ($(".tm-nav-item.err", pm)) pmTabErr($$(".pf.invalid .control", pm));
 });
 /* Ô ngày: bấm icon lịch mở bộ chọn */
 pm.addEventListener("click", (e) => { const ic = e.target.closest(".pf-ic > .ic"); if (ic) { const inp = ic.parentElement.querySelector("input"); if (!inp.disabled) inp.focus(); } });
-/* 4 nhóm dạng tab: mỗi lần hiện 1 nhóm */
-const pmTabs = $$('[role="tab"]', pm), pmPanes = pmTabs.map((t) => $("#" + t.getAttribute("aria-controls")));
-/* Trường thuộc tab k? (khung "Thông tin khác" tách riêng nhưng thuộc tab 2) */
-const pmInTab = (k, el) => pmPanes[k].contains(el) || (k === 1 && $("#pmOther").contains(el));
-function pmTab(i, focus) {
-  pmTabs.forEach((t, k) => { const on = k === i; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; pmPanes[k].hidden = !on; });
-  $("#pmOther").hidden = i !== 1;
-  $$(".pm-tabx", pm).forEach((x) => { x.hidden = +x.dataset.for !== i; });
-  $(".pm-body", pm).scrollTop = 0;
-  if (focus) pmTabs[i].focus();
-}
-/* Đánh dấu tab còn trường bắt buộc chưa nhập (sau khi đã bấm Lưu) */
-function pmTabErr(bad) { pmTabs.forEach((t, k) => t.classList.toggle("err", bad.some((el) => pmInTab(k, el)))); }
-pmTabs.forEach((t, i) => {
-  t.addEventListener("click", () => pmTab(i));
-  t.addEventListener("keydown", (e) => {
-    const n = pmTabs.length, k = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
-    if (k != null) { e.preventDefault(); pmTab(k, true); }
-  });
-});
 
 /* ---- Tra cứu CSDL dân cư (bản demo: trả về dữ liệu mẫu) ---- */
 $("#pmLookup").addEventListener("click", () => {
   const need = ["hoTen", "gioiTinh", "ngaySinh", "cccd"].filter((k) => !pmF(k).value.trim() || (k === "cccd" && pmF(k).value.length !== 12));
   need.forEach((k) => pmF(k).closest(".pf").classList.add("invalid"));
   if (need.length) { pmF(need[0]).focus(); toast("err", "Nhập đủ Họ tên, Giới tính, Ngày sinh và CCCD (12 số) để tra cứu."); return; }
-  const b = $("#pmLookup"); b.disabled = true; b.lastChild.textContent = "Đang tra cứu…";
+  const b = $("#pmLookup"); b.disabled = true; b.textContent = "Đang tra cứu…";
   setTimeout(() => {
-    b.disabled = false; b.lastChild.textContent = "Tra cứu";
+    b.disabled = false; b.textContent = "Tra cứu";
     pfSet(pmF("ngayCapCCCD"), "2021-05-12"); pfSet(pmF("noiCapCCCD"), OPTIONS.noiCapCCCD[0]);
     pfSet(pmF("danToc"), "Kinh"); pfSet(pmF("quocTich"), "Việt Nam"); pfSet(pmF("tonGiao"), "Không");
     pmAddr.noiSinh = { so: "", xa: "Phường Cửa Nam", tinh: "Hà Nội", qg: "Việt Nam" };
@@ -1430,7 +1834,7 @@ function openPM(idx, opener) {
   pmAddr = {}; PM_ADDR.forEach((a) => { pmAddr[a.k] = d.addr && d.addr[a.k] ? { ...d.addr[a.k] } : { so: "", xa: "", tinh: "", qg: "Việt Nam" }; });
   if (r && !d.addr && r.diaChi) pmAddr.hienTai.so = r.diaChi;
   pmRel = (d.rel || []).map((x) => ({ ...x })); pmPhoto = d.photo || "";
-  pmTab(0); pmTabErr([]);
+  $$(".pm-fs.closed", pm).forEach((fs) => { fs.classList.remove("closed"); const btn = fs.querySelector("[data-fs-toggle]"); if (btn) { btn.setAttribute("aria-expanded", "true"); btn.querySelector(".pm-fs-ic").innerHTML = icon("minus", 16); } });
   $("#pmTitle").textContent = r ? "Thông tin con người liên quan" : "Thêm mới thông tin con người liên quan";
   renderAddr(); renderRel(); showPhoto(); pmRules();
   pmOv.hidden = false; $(".pm-body", pm).scrollTop = 0;
@@ -1459,10 +1863,9 @@ $("#pmSave").addEventListener("click", () => {
   const bad = $$("[data-req]", pm).filter((el) => !el.disabled && !el.value.trim());
   $$(".pf.invalid", pm).forEach((f) => f.classList.remove("invalid"));
   bad.forEach((el) => el.closest(".pf").classList.add("invalid"));
-  pmTabErr(bad);
   if (bad.length) {
-    const gi = pmPanes.findIndex((p, k) => pmInTab(k, bad[0]));
-    if (gi >= 0 && !pmTabs[gi].classList.contains("on")) pmTab(gi);
+    const fs = bad[0].closest(".pm-fs.closed");
+    if (fs) { fs.classList.remove("closed"); const btn = fs.querySelector("[data-fs-toggle]"); if (btn) { btn.setAttribute("aria-expanded", "true"); btn.querySelector(".pm-fs-ic").innerHTML = icon("minus", 16); } }
     bad[0].focus();
     toast("err", `Còn ${bad.length} trường bắt buộc chưa nhập.`); return;
   }
@@ -1489,7 +1892,7 @@ const OM_ADDR = [{ k: "truSo", l: "Trụ sở chính" }, { k: "lienLac", l: "Đ�
 const OM_DEFAULT = { quocGia: "Việt Nam" };
 let omEdit = null, omOpener = null, omDirty = false, omAddr = {};
 omF("quocGia").innerHTML = `<option value="">Chọn quốc gia</option>` + OPTIONS.quocGia.map((o) => `<option>${esc(o)}</option>`).join("");
-const renderOmAddr = addrCtl({ box: $("#omAddr"), ck: $("#omDCCu"), defs: OM_ADDR, pre: "oa", get: () => omAddr, dirty: () => { omDirty = true; } });
+const renderOmAddr = addrCtl({ box: $("#omAddr"), ck: $("#omDCCu"), defs: OM_ADDR, pre: "oa", get: () => omAddr, dirty: () => { omDirty = true; }, layout: "figma" });
 const omRoleCks = $$("#omRoles input");
 const omRoles = () => omRoleCks.filter((c) => c.checked).map((c) => c.value);
 /* "Cơ quan khác" chỉ nhập khi chọn "Cơ quan liên quan" */
@@ -1515,9 +1918,9 @@ om.addEventListener("click", (e) => { const ic = e.target.closest(".pf-ic > .ic"
 $("#omLookup").addEventListener("click", () => {
   const mst = omF("mst");
   if (![10, 13].includes(mst.value.length)) { mst.closest(".pf").classList.add("invalid"); mst.focus(); toast("err", "Mã số thuế gồm 10 hoặc 13 chữ số."); return; }
-  const b = $("#omLookup"); b.disabled = true; b.lastChild.textContent = "Đang tra cứu…";
+  const b = $("#omLookup"); b.disabled = true; b.textContent = "Đang tra cứu…";
   setTimeout(() => {
-    b.disabled = false; b.lastChild.textContent = "Tra cứu";
+    b.disabled = false; b.textContent = "Tra cứu";
     pfSet(omF("tenVN"), "Công ty TNHH Thương mại Dịch vụ Minh Phát"); pfSet(omF("tenNN"), "Minh Phat Trading Service Company Limited");
     pfSet(omF("tenVT"), "MINH PHAT CO., LTD"); pfSet(omF("quocGia"), "Việt Nam");
     pfSet(omF("soGCN"), mst.value); pfSet(omF("ngayGCN"), "2019-03-15"); pfSet(omF("coQuanGCN"), "Sở Kế hoạch và Đầu tư TP. Hà Nội");
@@ -1543,6 +1946,7 @@ function openOM(idx, opener) {
   omAddr = {}; OM_ADDR.forEach((a) => { omAddr[a.k] = d.addr && d.addr[a.k] ? { ...d.addr[a.k] } : { so: "", xa: "", tinh: "", qg: "Việt Nam" }; });
   if (r && !d.addr && r.diaChi) omAddr.truSo.so = r.diaChi;
   $(".pm-body", om).scrollTop = 0;
+  $$(".pm-fs.closed", om).forEach((fs) => { fs.classList.remove("closed"); const btn = fs.querySelector("[data-fs-toggle]"); if (btn) { btn.setAttribute("aria-expanded", "true"); btn.querySelector(".pm-fs-ic").innerHTML = icon("minus", 16); } });
   $("#omTitle").textContent = r ? "Thông tin cơ quan, tổ chức liên quan" : "Thêm mới cơ quan, tổ chức liên quan";
   renderOmAddr(); omRules();
   omOv.hidden = false;
@@ -1575,6 +1979,8 @@ $("#omSave").addEventListener("click", () => {
   $("#omRoles").classList.toggle("invalid", !roles.length);
   const bad = [...(roles.length ? [] : [omRoleCks[0]]), ...badF];
   if (bad.length) {
+    const fs = bad[0].closest(".pm-fs.closed");
+    if (fs) { fs.classList.remove("closed"); const btn = fs.querySelector("[data-fs-toggle]"); if (btn) { btn.setAttribute("aria-expanded", "true"); btn.querySelector(".pm-fs-ic").innerHTML = icon("minus", 16); } }
     bad[0].focus();
     toast("err", `Còn ${bad.length} trường bắt buộc chưa nhập.`); return;
   }
