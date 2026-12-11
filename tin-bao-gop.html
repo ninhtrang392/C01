@@ -28,7 +28,7 @@
         .tb-list th, .tb-list td { white-space: nowrap; border-bottom: 1px solid #EEEEEC; }
         .tb-list thead th { height: 40px; padding: 0 12px; background: #fff; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-2); vertical-align: middle; }
         .tb-list thead th + th:not(.c-stt + th):not(.act) { box-shadow: inset 1px 0 0 #F0F0EE; }
-        .tb-list td { height: 56px; padding: 8px 12px; font-size: 13.5px; color: var(--text); vertical-align: middle; }
+        .tb-list td { height: 56px; padding: 8px 12px; font-size: 13px; color: var(--text); vertical-align: middle; }
         .tb-list tbody tr { background: #fff; cursor: pointer; transition: background .1s; }
         .tb-list tbody tr:hover { background: #FAFAF8; }
         .tb-list tbody tr.hl { background: #FFFAE3; }
@@ -74,6 +74,8 @@
         .tb-list .w-ht { max-width: 150px; }
         .tb-list .w-md { max-width: 150px; }
         .tb-list .w-cb { max-width: 180px; }
+        /* Dòng phụ trong ô gộp (hình thức tiếp nhận, mức độ, ngày chuyển CQĐT) */
+        .tb-list .sub { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-3); }
         .tb-list .empty-row td { height: 120px; text-align: center; color: var(--text-3); cursor: default; }
         .tb-list .empty-row { cursor: default; }
 
@@ -891,13 +893,11 @@ function renderList() {
     return `<tr class="${hl ? "hl" : ""}" data-open="${r.so}" tabindex="0">
       <td class="c-stt">${start + i + 1}</td>
       <td class="c-name"><div class="nm"><span class="nm-t" data-tip="${esc(r.ten)}">${esc(r.ten)}</span><div class="nm-so"><span class="shs-lbl">SHS:</span> <a href="#" class="so-link">${r.so}</a>${r.vneid ? ` <span class="shs-lbl">· VNeID:</span> <span class="vneid">${esc(r.vneid)}</span>` : ""}</div></div></td>
-      <td>${fmt(r.tn)}</td>
-      <td><div class="dl-text ${r.dl.cls}">${esc(r.dl.text)}</div><div class="dl-sub">${esc(r.dl.sub)}</div></td>
-      <td><span class="pill ${PILL[r.trangThai] || ""}">${esc(r.trangThai)}</span></td>
-      <td>${r.mucDo ? `<div class="one w-md" data-tip="${esc(r.mucDo)}">${esc(r.mucDo)}</div>` : dash}</td>
-      <td><div class="one w-src" data-tip="${esc(r.nguon)}">${esc(r.nguon)}</div></td>
-      <td><div class="one w-ht" data-tip="${esc(r.hinhThuc)}">${esc(r.hinhThuc)}</div></td>
+      <td><div>${fmt(r.tn)}</div><div class="sub one w-ht" data-tip="${esc(r.hinhThuc)}">${esc(r.hinhThuc) || "—"}</div></td>
+      <td><div class="one w-src" data-tip="${esc(r.nguon)}">${esc(r.nguon)}</div><div class="sub one w-src" data-tip="${esc(r.mucDo)}">${esc(r.mucDo) || "—"}</div></td>
       <td>${pplCell(r) || dash}</td>
+      <td><div class="dl-text ${r.dl.cls}">${esc(r.dl.text)}</div><div class="dl-sub">${esc(r.dl.sub)}</div></td>
+      <td><span class="pill ${PILL[r.trangThai] || ""}">${esc(r.trangThai)}</span>${r.chuyen ? `<div class="sub">→ CQĐT ${fmt(r.chuyen)}</div>` : ""}</td>
       <td>${r.canBo ? `<div class="one w-cb" data-tip="${esc(r.canBo)}">${esc(r.canBo)}</div>` : dash}</td>
       <td class="act"><button class="del-btn" data-del="${r.so}" aria-label="Xóa tin báo ${r.so}" title="Xóa">${icon("trash", 16)}</button></td>
     </tr>`;
@@ -910,14 +910,12 @@ function renderList() {
 }
 /* Cột bảng (có sắp xếp) */
 const COLS = [
-  { t: "Tên tin báo / Số hồ sơ", cls: "c-name" },
-  { t: "Ngày tiếp nhận" },
+  { t: "Tin báo", cls: "c-name" },
+  { t: "Tiếp nhận" },
+  { t: "Nguồn tin · Mức độ" },
+  { t: "Người tố giác · Bị tố giác" },
   { t: "Hạn xử lý" },
   { t: "Trạng thái" },
-  { t: "Mức độ" },
-  { t: "Nguồn TBTG" },
-  { t: "Hình thức tiếp nhận" },
-  { t: "Người tố giác / Bị tố giác" },
   { t: "Cán bộ tiếp nhận" },
 ];
 /* Chip người: chỉ hiện họ tên */
